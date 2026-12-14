@@ -1,0 +1,146 @@
+# 合并差异（本次改动全貌）
+# 生成时间：2026-12-11   对比对象：你手动改过的版本 → 合并后的版本
+# ①v2/tools.py 还原  ②v3/chat.py 接入自由格式工具  ③v3/freeform_demo.py 去重
+
+=== ① v2_工具调用/tools.py：删掉误加的 custom 条目 ===
+
+@@ -89,12 +89,4 @@ TOOLS = [
+         },
+     },
+-    {
+-        "type": "custom",
+-        "name": "sql_query",
+-        "description": ("对内置表 revenue(quarter TEXT, amount REAL, currency TEXT) 执行一条只读 SQL。"
+-                        "输入就是 SQL 原文（例如 SELECT * FROM revenue），不要包成 JSON。"
+-                        "只支持 SELECT / WITH，一次一条。"),
+-        "format": {"type": "text"},
+-    },
+ ]
+ 
+
+=== ② v3_Responses/chat.py：接入自由格式工具（三处）===
+
+@@ -28,4 +28,5 @@ sys.path.insert(0, os.path.join(HERE, "..", "v2_工具调用"))      # 复用 v2
+ 
+ from logs import Logs                                          # noqa: E402
++from sql_tool import SQL_TOOL, sql_query                       # noqa: E402
+ from tools import TOOLS, execute                               # noqa: E402
+ 
+@@ -45,4 +46,5 @@ INSTRUCTIONS = "需要算术或货币换算时必须调用工具，不要自己
+ # Responses 要扁平的，这里就地转一下，工具本体不用改。
+ RESP_TOOLS = [dict(type="function", **spec["function"]) for spec in TOOLS]
++RESP_TOOLS.append(SQL_TOOL)          # 自由格式工具：模型回裸文本，不是 JSON
+ RESP_TOOLS += [{"type": "web_search"}]
+ 
+@@ -111,6 +113,13 @@ def run(items, question, logs):
+             logs.raw("tool_usage", data["tool_usage"])
+ 
+-        calls = [o for o in output if o.get("type") == "function_call" or o.get("type") == "custom_tool_call"]
+-        if not calls:                              # 没要工具 → 这就是答案
++        calls = [o for o in output if o.get("type") == "function_call"]
++        customs = [o for o in output if o.get("type") == "custom_tool_call"]
++
++        for item in output:                        # 托管工具服务端已执行，只留痕
++            if item.get("type") in ("web_search_call", "code_interpreter_call"):
++                print("  [服务端已执行] %s" % item.get("type"))
++                logs.raw("hosted", item)
++
++        if not calls and not customs:              # 两种都没要 → 这就是答案
+             answer = output_text(data) or "(空)"
+             print("\nQwen: %s" % answer)
+@@ -120,5 +129,16 @@ def run(items, question, logs):
+             return True
+ 
+-        for item in calls:                         # 要了工具 → 本地执行，结果交回
++        for item in customs:                       # 自由格式：input 是裸文本
++            sql = item.get("input") or ""
++            print("  [自由格式调用] %s" % sql)
++            result = sql_query(sql)
++            print("  [结果] %s" % result.replace("\n", " ⏎ "))
++            logs.raw("tool", {"call": item, "result": result})
++            logs.chat("工具", "```sql\n%s\n```\n→ `%s`" % (sql, result.replace("\n", " ⏎ ")))
++            items.append({"type": "custom_tool_call_output",
++                          "call_id": item.get("call_id"),
++                          "output": result})
++
++        for item in calls:                         # 函数工具：参数是 JSON 字符串
+             result = run_tool(item)
+             logs.raw("tool", {"call": item, "result": result})
+
+=== ③ v3_Responses/freeform_demo.py：改为复用 sql_tool.py ===
+
+@@ -18,5 +18,4 @@ import configparser
+ import json
+ import os
+-import sqlite3
+ import sys
+ import urllib.error
+@@ -27,4 +26,5 @@ sys.path.insert(0, os.path.join(HERE, "..", "v2_工具调用"))      # 复用 v2
+ 
+ from logs import Logs                                          # noqa: E402
++from sql_tool import SQL_TOOL, sql_query                       # noqa: E402
+ 
+ cfg = configparser.ConfigParser()
+@@ -38,60 +38,9 @@ TIMEOUT = cfg.getint("qwen", "timeout", fallback=120)
+ 
+ MAX_ROUNDS = 5
+-MAX_ROWS = 20
+-MAX_CHARS = 2000
+ 
+ INSTRUCTIONS = "需要用数据时调用 sql_query 工具查，不要凭记忆编数字。"
+ 
+-# ── 自由格式工具声明：注意没有 parameters，只有 format ─────────────────
+-TOOLS = [{
+-    "type": "custom",
+-    "name": "sql_query",
+-    "description": ("对内置表 revenue(quarter TEXT, amount REAL, currency TEXT) 执行一条只读 SQL。"
+-                    "输入就是 SQL 原文（例如 SELECT * FROM revenue），不要包成 JSON。"
+-                    "只支持 SELECT / WITH，一次一条。"),
+-    "format": {"type": "text"},
+-}]
+-
+-
+-# ═══════════════════════════════════════════════════════════════
+-#  本地实现：模型给的是裸 SQL 文本，校验责任全在这里
+-# ═══════════════════════════════════════════════════════════════
+-
+-def make_db():
+-    conn = sqlite3.connect(":memory:")
+-    conn.execute("CREATE TABLE revenue (quarter TEXT, amount REAL, currency TEXT)")
+-    conn.executemany("INSERT INTO revenue VALUES (?,?,?)", [
+-        ("Q1", 2500000, "USD"),
+-        ("Q2", 2100000, "EUR"),
+-        ("Q3", 1800000, "GBP"),
+-        ("Q4", 380000000, "JPY"),
+-    ])
+-    conn.commit()
+-    return conn
+-
+-
+-DB = make_db()
+-
+-
+-def sql_query(sql_text):
+-    """执行模型写的 SQL。没 schema 兜底，所以这里必须自己把关。"""
+-    sql = (sql_text or "").strip().rstrip(";").strip()
+-    if not sql:
+-        return "错误：SQL 为空"
+-    if ";" in sql:
+-        return "错误：一次只能执行一条语句"
+-    if not sql.upper().startswith(("SELECT", "WITH")):
+-        return "错误：只允许 SELECT / WITH，收到：%s" % sql[:60]
+-    try:
+-        cur = DB.execute(sql)
+-        cols = [d[0] for d in cur.description] if cur.description else []
+-        rows = cur.fetchmany(MAX_ROWS)
+-    except Exception as e:
+-        return "错误：SQL 执行失败（%s）" % e
+-
+-    lines = [" | ".join(cols)] if cols else []
+-    lines += [" | ".join("" if v is None else str(v) for v in row) for row in rows]
+-    out = "\n".join(lines) if lines else "(无结果)"
+-    return out[:MAX_CHARS]
++# 工具本体在 sql_tool.py，chat.py 也用同一份，避免两处实现漂移
++TOOLS = [SQL_TOOL]
+ 
+ 

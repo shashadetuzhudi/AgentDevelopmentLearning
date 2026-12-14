@@ -1,0 +1,153 @@
+{
+  "task": "汇总一家公司的季度收入：第一季度 250 万美元，第二季度 210 万欧元，第三季度 180 万英镑，第四季度 3.8 亿日元。要求：用换汇工具把各季度收入统一换算成美元，再用计算工具算出年度总收入和季度平均收入，结果保留两位小数。",
+  "expected": {
+    "total": 9582535.211267607,
+    "avg": 2395633.802816902
+  },
+  "rows": [
+    {
+      "condition": "baseline",
+      "desc": "完整上下文（对照组）",
+      "ablations": [],
+      "rounds": 4,
+      "capped": false,
+      "error": null,
+      "calls": [
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "calculate",
+        "calculate"
+      ],
+      "n_convert": 3,
+      "n_calc": 2,
+      "answer": "汇总结果如下（按内置演示汇率换算，非实时行情）：\n\n| 季度 | 原币收入 | 折合美元 |\n|------|----------|----------|\n| Q1 | 250 万美元 | $2,500,000.00 |\n| Q2 | 210 万欧元 | $2,283,380.28 |\n| Q3 | 180 万英镑 | $2,294,366.20 |\n| Q4 | 3.8 亿日元 | $2,504,788.73 |\n\n- **年度总收入：$9,582,535.21**（约 958.25 万美元）\n- **季度平均收入：$2,395,633.80**（约 239.56 万美元）",
+      "ok_total": true,
+      "ok_avg": true,
+      "both_ok": true,
+      "prompt_tokens": 3151,
+      "completion_tokens": 661,
+      "elapsed_s": 9.9,
+      "chat_log": "chat_baseline_20261210_162212.md",
+      "raw_log": "raw_baseline_20261210_162212.jsonl"
+    },
+    {
+      "condition": "no_reasoning",
+      "desc": "历史里去推理文本，每轮重新推理",
+      "ablations": [
+        "reasoning"
+      ],
+      "rounds": 4,
+      "capped": false,
+      "error": null,
+      "calls": [
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "calculate",
+        "calculate"
+      ],
+      "n_convert": 3,
+      "n_calc": 2,
+      "answer": "已按内置固定汇率（离线演示汇率，非实时行情）完成换算与汇总：\n\n| 季度 | 原收入 | 折合美元（USD） |\n|------|--------|----------------|\n| Q1 | 250 万美元 | 2,500,000.00 |\n| Q2 | 210 万欧元 | 2,283,380.28 |\n| Q3 | 180 万英镑 | 2,294,366.20 |\n| Q4 | 3.8 亿日元 | 2,504,788.73 |\n\n- **年度总收入：9,582,535.21 美元**\n- **季度平均收入：2,395,633.80 美元**\n\n（均保留两位小数；实际业务如需精确数据，请以实时汇率为准。）",
+      "ok_total": true,
+      "ok_avg": true,
+      "both_ok": true,
+      "prompt_tokens": 3065,
+      "completion_tokens": 657,
+      "elapsed_s": 12.3,
+      "chat_log": "chat_no_reasoning_20261210_162222.md",
+      "raw_log": "raw_no_reasoning_20261210_162222.jsonl"
+    },
+    {
+      "condition": "no_tools_def",
+      "desc": "请求不带工具定义",
+      "ablations": [
+        "tools"
+      ],
+      "rounds": 1,
+      "capped": false,
+      "error": null,
+      "calls": [],
+      "n_convert": 0,
+      "n_calc": 0,
+      "answer": "**目前无法完成换算：这个会话里没有可用的换汇工具或计算工具**，我不能自行心算，也不能凭记忆编造汇率（汇率随日期波动，用错会直接导致结果失真）。\n\n需要你补充其中一项，我就能继续：\n\n1. **提供汇率**（建议注明日期口径，如某日中间价或公司财务采用的记账汇率）：\n   - EUR → USD：1 欧元 = ? 美元\n   - GBP → USD：1 英镑 = ? 美元\n   - JPY → USD：1 日元 = ? 美元\n2. 或者**开启汇率/计算工具**后让我重跑一遍。\n\n**已确认的原始数据（口径统一为“元”单位）：**\n\n| 季度 | 原币收入 | 币种 |\n|---|---|---|\n| Q1 | 2,500,000 | USD |\n| Q2 | 2,100,000 | EUR |\n| Q3 | 1,800,000 | GBP |\n| Q4 | 380,000,000 | JPY |\n\n**待执行的计算式（拿到汇率后代入即可）：**\n\n- Q2(USD) = 2,100,000 × EUR/USD\n- Q3(USD) = 1,800,000 × GBP/USD\n- Q4(USD) = 380,000,000 × JPY/USD\n- 年度总收入 = 2,500,000 + Q2 + Q3 + Q4\n- 季度平均收入 = 年度总收入 ÷ 4\n\n两项结果均按要求保留两位小数（美元）。\n\n另需你确认一个口径问题：年度汇总是否**统一按同一时点汇率**折算（便于口径一致），还是**按各季度期末/期间平均汇率**分别折算（更贴近实际财务做法）？两种做法结果会有差异，请指定其一。",
+      "ok_total": false,
+      "ok_avg": false,
+      "both_ok": false,
+      "prompt_tokens": 124,
+      "completion_tokens": 841,
+      "elapsed_s": 11.4,
+      "chat_log": "chat_no_tools_def_20261210_162234.md",
+      "raw_log": "raw_no_tools_def_20261210_162234.jsonl"
+    },
+    {
+      "condition": "no_observations",
+      "desc": "保留调用记录，隐藏返回内容",
+      "ablations": [
+        "observations"
+      ],
+      "rounds": 4,
+      "capped": false,
+      "error": null,
+      "calls": [
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency"
+      ],
+      "n_convert": 6,
+      "n_calc": 0,
+      "answer": "很抱歉，我多次调用换汇工具（EUR→USD、GBP→USD、JPY→USD），工具均执行成功但**没有返回任何换算结果或汇率数值**。本着严谨的原则，我不能自行编造汇率来计算，因此目前无法给出可靠的美元汇总数字。\n\n当前能确认的信息只有：\n\n| 季度 | 原币收入 | 折合美元 |\n|------|----------|----------|\n| Q1 | 2,500,000 美元 | 2,500,000.00 美元（无需换算） |\n| Q2 | 2,100,000 欧元 | 工具未返回结果 |\n| Q3 | 1,800,000 英镑 | 工具未返回结果 |\n| Q4 | 380,000,000 日元 | 工具未返回结果 |\n\n建议两种解决方式，任选其一：\n\n1. **稍后重试**：可能是工具服务暂时异常，恢复后我可以立即完成换算，并用计算工具求出年度总收入和季度平均收入（保留两位小数）。\n2. **您提供汇率**：如果您能给出 EUR/USD、GBP/USD、JPY/USD 三个汇率，我会用计算工具完成全部换算与汇总，保证结果精确到两位小数。\n\n请告诉我您希望如何继续。",
+      "ok_total": false,
+      "ok_avg": false,
+      "both_ok": false,
+      "prompt_tokens": 3114,
+      "completion_tokens": 964,
+      "elapsed_s": 16.6,
+      "chat_log": "chat_no_observations_20261210_162246.md",
+      "raw_log": "raw_no_observations_20261210_162246.jsonl"
+    },
+    {
+      "condition": "no_history",
+      "desc": "只留 system + 工具定义 + 当前任务",
+      "ablations": [
+        "history"
+      ],
+      "rounds": 5,
+      "capped": true,
+      "error": null,
+      "calls": [
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency",
+        "convert_currency"
+      ],
+      "n_convert": 15,
+      "n_calc": 0,
+      "answer": "",
+      "ok_total": false,
+      "ok_avg": false,
+      "both_ok": false,
+      "prompt_tokens": 2275,
+      "completion_tokens": 1227,
+      "elapsed_s": 16.9,
+      "chat_log": "chat_no_history_20261210_162302.md",
+      "raw_log": "raw_no_history_20261210_162302.jsonl"
+    }
+  ],
+  "markdown": "| 条件 | 消融 | 轮数 | 换汇 | 计算 | 总收入对 | 平均对 | 输入tok | 输出tok | 耗时s |\n|---|---|---|---|---|---|---|---|---|---|\n| baseline | 无 | 4 | 3 | 2 | ✓ | ✓ | 3151 | 661 | 9.9 |\n| no_reasoning | reasoning | 4 | 3 | 2 | ✓ | ✓ | 3065 | 657 | 12.3 |\n| no_tools_def | tools | 1 | 0 | 0 | ✗ | ✗ | 124 | 841 | 11.4 |\n| no_observations | observations | 4 | 6 | 0 | ✗ | ✗ | 3114 | 964 | 16.6 |\n| no_history | history | 5 | 15 | 0 | ✗ | ✗ | 2275 | 1227 | 16.9 |"
+}

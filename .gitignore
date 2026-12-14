@@ -1,0 +1,40 @@
+# 个人配置（含 API Key）——绝不上传
+config.ini
+config - 副本.ini
+
+# 会话数据（含对话内容）
+sessions/
+
+# 运行日志
+**/logs/
+logs/
+
+# 索引产物（体积大、可重建）
+common/rag_index/
+
+# 模型权重（体积大）
+models/
+*.gguf
+*.safetensors
+
+# 个人笔记与故事稿（不含在仓库中）
+应用场景故事.md
+notes/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 编辑器
+.idea/
+.vscode/
+*.swp
+
+# 控制台输出与临时文件
+*.log
+*.tmp
+
+# 本地 git 备份目录
+.git*.bak/
