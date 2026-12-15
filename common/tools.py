@@ -11,6 +11,7 @@ import re
 
 from file_tools import FUNCS as _FILE_FUNCS, TOOLS as _FILE_TOOLS
 from rag_tool import FUNCS as _RAG_FUNCS, TOOLS as _RAG_TOOLS
+from mail_tools import FUNCS as _MAIL_FUNCS, TOOLS as _MAIL_TOOLS
 from travel_tools import FUNCS as _TRAVEL_FUNCS, TOOLS as _TRAVEL_TOOLS
 
 # 演示用固定汇率：1 单位外币 = RATES[x] 人民币。不是实时行情。
@@ -57,6 +58,7 @@ FUNCS = {"calculate": calculate, "convert_currency": convert_currency}
 FUNCS.update(_FILE_FUNCS)
 FUNCS.update(_RAG_FUNCS)
 FUNCS.update(_TRAVEL_FUNCS)
+FUNCS.update(_MAIL_FUNCS)
 
 
 def _nested(flat):
@@ -102,7 +104,7 @@ TOOLS = [
             },
         },
     },
-] + [_nested(t) for t in _FILE_TOOLS + _RAG_TOOLS + _TRAVEL_TOOLS]
+] + [_nested(t) for t in _FILE_TOOLS + _RAG_TOOLS + _TRAVEL_TOOLS + _MAIL_TOOLS]
 
 
 def execute(call):

@@ -21,7 +21,8 @@ import os
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # 项目根目录
-SESS_DIR = os.path.join(ROOT, "sessions")        # 所有入口共用同一份会话库
+WORKSPACE = "main"                                # 当前工作区（决定会话子目录）
+SESS_DIR = os.path.join(ROOT, "sessions", WORKSPACE)
 FMT = "%Y-%m-%d %H:%M:%S"
 LEASE_SEC = 900          # 锁租约：无活动超过 15 分钟可被接管
 
@@ -38,6 +39,39 @@ class SessionBusy(Exception):
 
 
 # ── 路径与读写 ────────────────────────────────────────────────
+
+def set_workspace(name):
+    """切换工作区：会话落在 sessions/<工作区>/。老的根目录会话自动迁入 main。"""
+    global WORKSPACE, SESS_DIR
+    WORKSPACE = "".join(c for c in (name or "main") if c.isalnum() or c in "-_") or "main"
+    SESS_DIR = os.path.join(ROOT, "sessions", WORKSPACE)
+    os.makedirs(SESS_DIR, exist_ok=True)
+    _migrate_legacy()
+
+
+def _migrate_legacy():
+    """把历史上写在 sessions/*.json 的会话搬进默认工作区。"""
+    root = os.path.join(ROOT, "sessions")
+    if WORKSPACE != "main":
+        return
+    try:
+        names = os.listdir(root)
+    except OSError:
+        return
+    for fn in names:
+        if not fn.endswith(".json"):
+            continue
+        src, dst = os.path.join(root, fn), os.path.join(SESS_DIR, fn)
+        if not os.path.exists(dst):
+            try:
+                os.replace(src, dst)
+            except OSError:
+                pass
+
+
+def current_workspace():
+    return WORKSPACE
+
 
 def sess_path(name):
     os.makedirs(SESS_DIR, exist_ok=True)

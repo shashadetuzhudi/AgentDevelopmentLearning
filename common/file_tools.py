@@ -26,14 +26,40 @@ MAX_LIST_ITEMS = 50
 
 # ── 路径沙箱 ────────────────────────────────────────────────
 
+# 允许读写的根目录；由入口按工作区模式注入（缺省只允许项目根）
+CONTEXT = {"read_roots": [ROOT], "write_roots": [ROOT]}
+
+
+def set_context(roots_read=None, roots_write=None):
+    """入口按工作区模式注入允许的根。'*' 表示不限（full 模式）。"""
+    if roots_read:
+        CONTEXT["read_roots"] = list(roots_read)
+    if roots_write is not None:
+        CONTEXT["write_roots"] = list(roots_write)
+
+
+def _inside(path, roots):
+    if "*" in roots:
+        return True
+    real = os.path.realpath(path)
+    for root in roots:
+        base = os.path.realpath(root)
+        if real == base or real.startswith(base + os.sep):
+            return True
+    return False
+
+
 def resolve(raw, mode="read"):
-    """把用户给的路径钉到 ROOT 以内。返回 (绝对路径, None) 或 (None, 错误说明)。"""
+    """把用户给的路径钉到允许的根以内。返回 (绝对路径, None) 或 (None, 错误说明)。"""
     text = (raw or "").strip().strip('"').strip("'")
     if not text:
         return None, "path 为空"
     path = os.path.realpath(os.path.join(ROOT, text))          # 相对路径按项目根解析
-    if path != ROOT and not path.startswith(ROOT + os.sep):
-        return None, "路径越界：只允许项目目录以内的路径"
+    roots = CONTEXT["write_roots"] if mode == "write" else CONTEXT["read_roots"]
+    if not roots:
+        return None, "当前工作区为只读模式，不允许写文件"
+    if not _inside(path, roots):
+        return None, "路径越界：超出当前工作区允许的范围"
     rel = os.path.relpath(path, ROOT)
     parts = rel.split(os.sep)
     if any(p in DENY_DIRS for p in parts):

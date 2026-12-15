@@ -44,7 +44,8 @@ TIMEOUT = _int(_cfg.getint("qwen", "timeout", fallback=120), 120)
 
 def _index_dir(raw):
     path = os.path.expandvars(os.path.expanduser(raw or "common/rag_index"))
-    return path if os.path.isabs(path) else os.path.join(ROOT, path)
+    path = path if os.path.isabs(path) else os.path.join(ROOT, path)
+    return os.path.normpath(path)
 
 
 RAG = {
@@ -76,4 +77,64 @@ CTX = {
     "warn_ratio": float(_env("CTX_WARN_RATIO",
                              _cfg.get("context", "warn_ratio", fallback="0.90"))),
     "keep_turns": _int(_env("CTX_KEEP_TURNS", _cfg.get("context", "keep_turns", fallback="6")), 6),
+}
+
+# ── 交互与预算（v6）────────────────────────────────────────
+
+UI = {
+    "stream": _bool(_env("UI_STREAM", _cfg.get("ui", "stream", fallback="true"))),
+    "approve": _bool(_env("UI_APPROVE", _cfg.get("ui", "approve", fallback="true"))),
+}
+
+BUDGET = {
+    "max_input_tokens": _int(_env("BUDGET_MAX_INPUT",
+                                  _cfg.get("budget", "max_input_tokens", fallback="24000")), 24000),
+    "max_session_tokens": _int(_env("BUDGET_MAX_SESSION",
+                                    _cfg.get("budget", "max_session_tokens", fallback="200000")), 200000),
+    "max_rounds": _int(_env("BUDGET_MAX_ROUNDS", _cfg.get("budget", "max_rounds", fallback="5")), 5),
+}
+
+# ── 工作区与权限 ────────────────────────────────────────────
+
+def _expand(path):
+    path = os.path.expandvars(os.path.expanduser(str(path or "").strip()))
+    path = path if os.path.isabs(path) else os.path.join(ROOT, path)
+    return os.path.normpath(path)
+
+
+def _load_workspaces():
+    """遍历 [workspace:名字] 段。"""
+    out = {}
+    for sec in _cfg.sections():
+        if not sec.startswith("workspace:"):
+            continue
+        name = sec.split(":", 1)[1].strip()
+        out[name] = {
+            "name": name,
+            "path": _expand(_cfg.get(sec, "path", fallback="")),
+            "mode": _cfg.get(sec, "mode", fallback="workspace").strip().lower(),
+            "rules": _cfg.get(sec, "rules", fallback="agent.md").strip(),
+            "preauth": [x.strip() for x in
+                        _cfg.get(sec, "preauth", fallback="").split(",") if x.strip()],
+            "quota_per_day": _int(_cfg.get(sec, "quota_per_day", fallback="0")),
+        }
+    return out
+
+
+WORKSPACES = _load_workspaces()
+DEFAULT_WORKSPACE = _env("WORKSPACE", _cfg.get("workspace", "default", fallback="main"))
+
+
+# ── 邮件 ────────────────────────────────────────────────────
+
+MAIL = {
+    "smtp_host": _env("MAIL_SMTP_HOST", _cfg.get("mail", "smtp_host", fallback="smtp.qq.com")),
+    "smtp_port": _int(_env("MAIL_SMTP_PORT", _cfg.get("mail", "smtp_port", fallback="465")), 465),
+    "user": _env("MAIL_USER", _cfg.get("mail", "user", fallback="")).strip(),
+    "auth_code_env": _env("MAIL_AUTH_CODE_ENV",
+                          _cfg.get("mail", "auth_code_env", fallback="QQ_MAIL_AUTH_CODE")).strip(),
+    "to_allowlist": _env("MAIL_TO_ALLOWLIST",
+                         _cfg.get("mail", "to_allowlist", fallback="")).strip(),
+    "daily_quota": _int(_env("MAIL_DAILY_QUOTA", _cfg.get("mail", "daily_quota", fallback="5")), 5),
+    "dry_run": _bool(_env("MAIL_DRY_RUN", _cfg.get("mail", "dry_run", fallback="true"))),
 }

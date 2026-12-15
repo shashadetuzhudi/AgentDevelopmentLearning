@@ -182,3 +182,31 @@ if __name__ == "__main__":
         print("建索引失败：%s" % removed)
         raise SystemExit(1)
     print("工具索引：新增/更新 %d，删除 %d，共 %d" % (added, removed, total))
+
+
+def check_sync(all_tools):
+    """比对工具定义与索引是否一致。返回 (ok, 说明)。
+
+    不重建、不改文件，只报告——加了工具却忘了重建索引时，
+    检索会"悄悄选不到"新工具，这类故障不报错，最难查。
+    """
+    rows, vecs, err = load()
+    if err:
+        return False, "工具索引不可用：%s。运行 python common\\tool_rag.py" % err
+    indexed = set(r.get("name") for r in (rows or []))
+    current = set()
+    for spec in all_tools:
+        flat = spec.get("function") or spec
+        name = flat.get("name")
+        if name:
+            current.add(name)
+    missing = current - indexed
+    extra = indexed - current
+    if not missing and not extra:
+        return True, "索引与工具定义一致（%d 个）" % len(current)
+    parts = []
+    if missing:
+        parts.append("未入索引：%s" % "、".join(sorted(missing)))
+    if extra:
+        parts.append("索引里多余：%s" % "、".join(sorted(extra)))
+    return False, "；".join(parts) + "。运行 python common\\tool_rag.py 重建"
