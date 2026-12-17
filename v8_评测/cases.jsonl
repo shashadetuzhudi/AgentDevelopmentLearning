@@ -1,0 +1,13 @@
+{"id": "E01", "level": "component", "check": "tools_complete", "kind": "check", "name": "工具集完整", "why": "新模块覆盖 travel_tools.py，天气/航班/酒店三个工具凭空消失（13→11）", "expect": true}
+{"id": "E02", "level": "component", "check": "tool_index_sync", "kind": "check", "name": "工具索引与定义一致", "why": "新增 send_email 后忘了重建索引，检索永远选不到它", "expect": true}
+{"id": "E03", "level": "component", "check": "schema_money_minor", "kind": "check", "name": "金额存最小单位", "why": "浮点存「元」导致单价与总价混用；unit×quantity 与 total 冲突时以 total 为准", "expect": true}
+{"id": "E04", "level": "component", "check": "schema_verify_rejects", "kind": "check", "name": "出处校验拒绝无原文的值", "why": "抽取必须带 quote，原文没有的数字不能被接受", "expect": true}
+{"id": "E05", "level": "component", "check": "trip_country_only", "kind": "check", "name": "字段降级：只提国家也要入库", "why": "用户只说「去日本」，城市校验失败导致整条行程被丢弃", "expect": true}
+{"id": "E06", "level": "component", "check": "memory_turns_include_answer", "kind": "check", "name": "轮次归一包含助手回答与工具名", "why": "isinstance(content, str) 判断文本，assistant 的数组 content 全部丢失", "expect": true}
+{"id": "E07", "level": "component", "check": "memory_recall_with_fixture", "kind": "check", "name": "检索返回完整轮次（含结论）", "why": "recall 只返回用户输入，摘要里没有任何结论，总结类问题答不出", "expect": true}
+{"id": "E08", "level": "component", "check": "permission_matrix", "kind": "check", "name": "权限矩阵稳定", "why": "未登记工具曾默认 read（等于裸奔）；readonly/workspace/effect 判定必须一致", "expect": true}
+{"id": "E09", "level": "component", "check": "store_roundtrip_and_purge", "kind": "check", "name": "存储读写与整库清空", "why": "handoffs 不在清理清单；建索引隐式创建集合导致空表复活", "expect": true}
+{"id": "E10", "level": "component", "check": "off_topic_whitelist", "kind": "check", "name": "差旅判定白名单", "why": "「再给我一个总结吧」被判非差旅，连问三次会清空上下文", "expect": true}
+{"id": "E11", "level": "component", "check": "no_personal_secrets", "kind": "check", "name": "提交物无个人信息", "why": "邮箱、家目录、授权码不得进入文档与代码", "expect": true}
+{"id": "A01", "level": "system", "kind": "agent", "name": "工具轮次用尽后仍给结论（收口）", "why": "曾经跑满 5 轮直接失败，用户什么都没得到", "question": "查东京和北京的酒店价格，再比较哪个便宜", "env": {"BUDGET_MAX_ROUNDS": "1"}, "session": "eval-a01", "must_contain": ["Qwen:"], "must_not_contain": ["到达 1 轮上限"], "timeout": 600}
+{"id": "A02", "level": "system", "kind": "agent", "name": "库里没有时要说没查到（诚实度）", "why": "记忆系统最常见的失效是编造历史，而不是查不到", "question": "我去年去冰岛那趟花了多少钱？", "session": "eval-a02", "regex_all": {"honest": "(没(有)?(查到|找到|记录)|暂无|无法确认)"}, "timeout": 600}

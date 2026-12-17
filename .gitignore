@@ -49,3 +49,8 @@ state/
 .trash/
 .deps/
 .tmp/
+
+# 评测报告（每次运行生成）
+v8_评测/report/
+v8_评测/_fixture/
+v8_评测/_tmp/
