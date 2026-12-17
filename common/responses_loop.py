@@ -238,11 +238,15 @@ def run(items, question, logs, tools, view_fn=None,
     last_input, answer = 0, ""
     used = []
 
-    for i in range(1, max_rounds + 1):
+    for i in range(1, max_rounds + 2):
+        final_only = i > max_rounds          # 最后一轮：只许回答，不许再调工具
+        if final_only:
+            print("\n  [收口] 工具轮次已用完，强制给出结论")
+            items.append({"role": "user", "content": "（工具轮次已用完。请基于以上工具结果直接给出结论，不要再调用工具，也不要再说明「还需要查什么」。）"})
         payload = view_fn(items) if view_fn else items
         body = {"model": MODEL, "instructions": instructions or INSTRUCTIONS,
                 "input": payload,
-                "tools": tools, "store": False}
+                "tools": [] if final_only else tools, "store": False}
         logs.raw("request", {"round": i, "body": body})
         try:
             data = _retry(lambda: post(body))
@@ -262,6 +266,13 @@ def run(items, question, logs, tools, view_fn=None,
                            last_input)
         output = data.get("output") or []
         items.extend(output)
+
+        if final_only:
+            answer = output_text(data) or "(收口轮未给出文本)"
+            print("\nQwen: %s" % answer)
+            logs.chat("Qwen", answer)
+            print("[tokens] %s" % logs.total_line())
+            return {"ok": True, "input_tokens": last_input, "answer": answer, "tools": used}
 
         if not _plan_gate(output, plan_first):
             print("  计划被拒绝，本轮停止")
@@ -292,7 +303,11 @@ def run_stream(items, question, logs, tools, view_fn=None,
     used = []
     started = {"v": False}
 
-    for i in range(1, max_rounds + 1):
+    for i in range(1, max_rounds + 2):
+        final_only = i > max_rounds          # 最后一轮：只许回答，不许再调工具
+        if final_only:
+            print("\n  [收口] 工具轮次已用完，强制给出结论")
+            items.append({"role": "user", "content": "（工具轮次已用完。请基于以上工具结果直接给出结论，不要再调用工具，也不要再说明「还需要查什么」。）"})
         payload = view_fn(items) if view_fn else items
         if budget is not None:
             ok, why = budget(payload)
@@ -301,7 +316,7 @@ def run_stream(items, question, logs, tools, view_fn=None,
                 items.pop()                 # 预算未放行：不要把这条提问留在历史里
                 return {"ok": False, "input_tokens": last_input, "answer": answer, "budget": why}
         body = {"model": MODEL, "instructions": instructions or INSTRUCTIONS,
-                "input": payload, "tools": tools, "store": False}
+                "input": payload, "tools": [] if final_only else tools, "store": False}
         logs.raw("request", {"round": i, "body": body})
 
         printed = {"n": 0}
@@ -341,6 +356,13 @@ def run_stream(items, question, logs, tools, view_fn=None,
         if printed["n"]:
             print()                        # 文本已流式打出，补一个换行
             started["v"] = False           # 下一轮重新判断是否要打前缀
+
+        if final_only:
+            answer = output_text(data) or "(收口轮未给出文本)"
+            print("\nQwen: %s" % answer)
+            logs.chat("Qwen", answer)
+            print("[tokens] %s" % logs.total_line())
+            return {"ok": True, "input_tokens": last_input, "answer": answer, "tools": used}
 
         if not _plan_gate(output, plan_first):
             print("  计划被拒绝，本轮停止")

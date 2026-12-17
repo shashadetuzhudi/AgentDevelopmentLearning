@@ -91,7 +91,7 @@ BUDGET = {
                                   _cfg.get("budget", "max_input_tokens", fallback="24000")), 24000),
     "max_session_tokens": _int(_env("BUDGET_MAX_SESSION",
                                     _cfg.get("budget", "max_session_tokens", fallback="200000")), 200000),
-    "max_rounds": _int(_env("BUDGET_MAX_ROUNDS", _cfg.get("budget", "max_rounds", fallback="5")), 5),
+    "max_rounds": _int(_env("BUDGET_MAX_ROUNDS", _cfg.get("budget", "max_rounds", fallback="8")), 8),
 }
 
 # ── 工作区与权限 ────────────────────────────────────────────
@@ -137,4 +137,12 @@ MAIL = {
                          _cfg.get("mail", "to_allowlist", fallback="")).strip(),
     "daily_quota": _int(_env("MAIL_DAILY_QUOTA", _cfg.get("mail", "daily_quota", fallback="5")), 5),
     "dry_run": _bool(_env("MAIL_DRY_RUN", _cfg.get("mail", "dry_run", fallback="true"))),
+}
+
+# ── 差旅存储 ────────────────────────────────────────────────
+
+MONGO = {
+    "enabled": _bool(_env("MONGO_ENABLED", _cfg.get("mongo", "enabled", fallback="true"))),
+    "uri": _env("MONGO_URI", _cfg.get("mongo", "uri", fallback="mongodb://127.0.0.1:27017")),
+    "db": _env("MONGO_DB", _cfg.get("mongo", "db", fallback="travelPlan")),
 }

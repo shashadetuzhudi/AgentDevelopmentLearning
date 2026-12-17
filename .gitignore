@@ -44,3 +44,8 @@ config.local.ini
 
 # 运行态账本（含预授权配额与发信记录）
 state/
+
+# 本地归档（会话/日志）
+.trash/
+.deps/
+.tmp/
