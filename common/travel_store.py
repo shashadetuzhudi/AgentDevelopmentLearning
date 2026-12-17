@@ -22,6 +22,16 @@ from config import ROOT
 STATE_DIR = os.path.join(ROOT, "state")
 LOCAL_DIR = os.path.join(STATE_DIR, "travel_local")
 COLLECTIONS = ("trips", "bookings", "open_questions", "change_events", "summaries")
+
+# 只对这些字段记变更。其余（source/updated_at/assumptions/notes…）变化不写日志，
+# 否则"重复抽取同一行程"会刷出几十条无意义变更。
+COMPARE_FIELDS = {
+    "trips": ("destination", "origin", "start_date", "end_date",
+              "status", "purpose", "budget", "travelers"),
+    "bookings": ("title", "status", "check_in", "check_out", "nights",
+                 "room_count", "guest_count", "cost", "supplier_confirmation"),
+    "open_questions": ("question", "blocking", "status"),
+}
 LEGACY = ("handoffs",)          # v7.3 的旧集合，清理时一并删掉
 
 
@@ -31,6 +41,62 @@ def _load_deps():
     if os.path.isdir(deps) and deps not in sys.path:
         sys.path.insert(0, deps)
 
+
+
+EMPTY = (None, "", [], {})
+
+# 支付状态只能往前走，不能被一次无关的抽取改回 unpaid
+PAY_RANK = {"unpaid": 0, "deposit_paid": 1, "paid": 2,
+            "refund_pending": 2, "refunded": 3}
+
+
+def _merge_new_into_old(old, new, depth=0):
+    """把抽取结果合并到既有文档上，规则是「宁可不改，也不要用空值冲掉事实」。
+
+    为什么需要：
+        模型每次抽取只看得到本轮对话。用户没提"从上海出发"，抽取就给 None；
+        没提人数，就给 []；没提支付状态，就默认 unpaid。
+        如果直接覆盖，一条完整记录会被一次无关的查询会话削掉一半字段。
+
+    规则：
+        1. 新值为空、旧值非空 → 保留旧值
+        2. title / notes：旧值非空 → 保留旧值（避免模型措辞漂移）
+        3. 字典（如 budget / destination）逐子字段套用规则 1
+        4. 其余：新值非空则覆盖
+    """
+    out = dict(new)
+    for key, value in new.items():
+        if key in ("id", "created_at", "updated_at", "revision"):
+            continue
+        old_value = old.get(key)
+
+        if isinstance(value, dict) and isinstance(old_value, dict):
+            merged = dict(value)
+            for sub, sub_value in value.items():
+                old_sub = old_value.get(sub)
+                if sub_value in EMPTY and old_sub not in EMPTY:
+                    merged[sub] = old_sub
+            # 金额与支付状态不允许被降级（0 元 / unpaid 曾冲掉已付 4,500 元）
+            if "paid_amount_minor" in merged:
+                merged["paid_amount_minor"] = max(
+                    int(merged.get("paid_amount_minor") or 0),
+                    int(old_value.get("paid_amount_minor") or 0))
+            if "payment_status" in merged:
+                old_rank = PAY_RANK.get(old_value.get("payment_status"), -1)
+                new_rank = PAY_RANK.get(merged.get("payment_status"), -1)
+                if old_rank > new_rank:
+                    merged["payment_status"] = old_value.get("payment_status")
+            out[key] = merged
+            continue
+
+        if key in ("title", "notes") and old_value not in EMPTY:
+            out[key] = old_value
+            continue
+
+        if value in EMPTY and old_value not in EMPTY:
+            out[key] = old_value
+
+    return out
 
 class Store:
     def __init__(self, uri=None, dbname=None, timeout_ms=4000):
@@ -148,6 +214,7 @@ class Store:
             self._write(coll, doc, insert=True)
             return doc, "inserted"
 
+        doc = _merge_new_into_old(old, doc)          # 空值不覆盖已有事实
         changed = self._diff(coll, doc["id"], old, doc, session_id)
         if not changed:
             return old, "unchanged"
@@ -160,7 +227,10 @@ class Store:
     def _diff(self, coll, _id, old, new, session_id):
         """逐字段比对新旧，变化写 change_events。只比一层与内嵌一层。"""
         events = []
+        allowed = COMPARE_FIELDS.get(coll)
         for key, value in new.items():
+            if allowed is not None and key not in allowed:
+                continue
             if key in ("updated_at", "revision", "created_at"):
                 continue
             before = old.get(key)
@@ -236,7 +306,8 @@ class Store:
         return removed
 
     # ── 查询接口 ────────────────────────────────────────────
-    def query_trips(self, city=None, year=None, status=None, workspace=None, limit=20):
+    def query_trips(self, city=None, year=None, month=None, status=None,
+                    workspace=None, start_from=None, start_to=None, limit=20):
         flt = {}
         if workspace:
             flt["workspace"] = workspace
@@ -254,6 +325,13 @@ class Store:
         rows = self.find("trips", flt, limit * 3) if flt else self.all("trips", limit * 3)
         if year:
             rows = [r for r in rows if str(r.get("start_date") or "").startswith(str(year))]
+        if month:
+            mm = "-%02d-" % int(month)
+            rows = [r for r in rows if mm in str(r.get("start_date") or "")]
+        if start_from:
+            rows = [r for r in rows if str(r.get("start_date") or "") >= start_from]
+        if start_to:
+            rows = [r for r in rows if str(r.get("start_date") or "") <= start_to]
         rows.sort(key=lambda r: r.get("start_date") or "", reverse=True)
         return rows[:limit]
 

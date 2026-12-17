@@ -361,12 +361,15 @@ def turn(name, items, logs, question, approver, stream=True, ws=None, plan=False
         print(red("⚠ 上下文已用 %.1f%%（%s/%s），即将到达极限" % (
             pct * 100, format(tokens, ","), format(limit, ","))))
 
-    view_fn = lambda its: context.build_view(its, CTX["keep_turns"],
-                                             load_meta(name).get("context_summary"))
+    def view_fn(its):
+        meta_now = load_meta(name)
+        return context.build_view(
+            its, CTX["keep_turns"], meta_now.get("context_summary"),
+            preamble=[focus_preamble(meta_now.get("focus"))])
     budget = make_budget(meta, items)
     runner = run_stream if stream else run
     kwargs = dict(view_fn=view_fn, max_rounds=BUDGET["max_rounds"], approve=approver,
-                  instructions=instructions_for(ws),
+                  instructions=instructions_for(ws, load_meta(name)),
                   on_result=security.note_result)
     if plan:
         kwargs["plan_first"] = True
@@ -379,6 +382,10 @@ def turn(name, items, logs, question, approver, stream=True, ws=None, plan=False
 
     if not stream and result.get("answer"):
         print(render.render_markdown(result["answer"]))
+
+    focus = _update_focus(name, items, question)
+    if focus:
+        save_meta(name, focus=focus)
 
     used = result.get("tools") or []
     off = 0 if not looks_off_topic(question, used) else int(load_meta(name).get("off_topic") or 0) + 1
@@ -449,7 +456,226 @@ def memory_stats_line(ws):
         return "差旅库：不可用（%s）" % e
 
 
-def instructions_for(ws):
+
+# ── 会话焦点 ────────────────────────────────────────────────
+# 三种指代，各自有对应的槽位：
+#   "它 / 这趟"        → current（单对象）
+#   "都 / 这些"        → last_set（上一轮结果集）
+#   "前者 / 后者"      → compare（两趟比较时按出现顺序）
+
+FOCUS_HOLD_STALE = 3        # 连续几轮未提及 → 降级
+FOCUS_HOLD_DROP = 6         # 连续几轮未提及 → 清除
+FOCUS_RECENT_DAYS = 3       # recent 保留天数（跨天不算丢，可被"昨天那趟"召回）
+
+TIME_WORDS = ("下个月", "这个月", "本月", "这个季度", "下个季度", "年底", "明年",
+              "下周", "这周", "本周末", "周末", "今天", "明天")
+PRONOUNS = ("它", "这趟", "那趟", "该行程", "这个行程", "这次", "那次")
+COLLECTIVE = ("都", "这些", "它们", "一共", "总共", "全部", "哪些")
+
+
+def _today():
+    import time as _t
+    return _t.strftime("%Y-%m-%d")
+
+
+def _now():
+    import time as _t
+    return _t.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _days_between(a, b):
+    from datetime import date
+    try:
+        return (date.fromisoformat(a[:10]) - date.fromisoformat(b[:10])).days
+    except (ValueError, TypeError):
+        return 999
+
+
+def _trip_brief(doc):
+    return {"id": doc.get("id"), "title": doc.get("title"),
+            "city": (doc.get("destination") or {}).get("city"),
+            "country": (doc.get("destination") or {}).get("country"),
+            "start": doc.get("start_date"), "end": doc.get("end_date")}
+
+
+def _all_trips():
+    try:
+        import travel_store
+        return travel_store.Store().all("trips", 500)
+    except Exception:
+        return []
+
+
+def _match_by_text(text):
+    """在用户话里找城市/月份，唯一命中才采用。返回 trip dict 或 None。"""
+    trips = _all_trips()
+    if not trips:
+        return None
+    text = str(text or "")
+
+    # ① 城市/国家名直接出现
+    hits = [t for t in trips
+            if ((t.get("destination") or {}).get("city") or "") and
+            (t["destination"]["city"] in text)]
+    if len(hits) == 1:
+        return hits[0]
+    if len(hits) > 1:                       # 多个城市同名，用时间词再筛
+        trips = hits
+
+    # ② 月份（"3月" "三月"）
+    import re
+    m = re.search(r"(\d{1,2})\s*月", text)
+    month = int(m.group(1)) if m else None
+    if month is None:
+        cn = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6,
+              "七": 7, "八": 8, "九": 9, "十": 10, "十一": 11, "十二": 12}
+        m2 = re.search(r"([一二三四五六七八九十]{1,2})\s*月", text)
+        if m2:
+            month = cn.get(m2.group(1))
+    if month:
+        cand = [t for t in trips
+                if str(t.get("start_date") or "")[5:7] == "%02d" % month]
+        if len(cand) == 1:
+            return cand[0]
+    return None
+
+
+def _parse_last_set(items):
+    """从本轮的 trip_query 结果里取结果集 id 列表。"""
+    import json as _json
+    calls, outs = {}, {}
+    for it in items:
+        if it.get("type") == "function_call":
+            calls[it.get("call_id")] = it.get("name")
+        elif it.get("type") == "function_call_output":
+            outs[it.get("call_id")] = it.get("output") or ""
+    ids = []
+    for call_id, name in calls.items():
+        if name not in ("trip_query", "recall"):
+            continue
+        raw = outs.get(call_id)
+        if not raw or not raw.startswith("{"):
+            continue
+        try:
+            data = _json.loads(raw)
+        except ValueError:
+            continue
+        for t in data.get("trips") or []:
+            if t.get("trip_id"):
+                ids.append(t["trip_id"])
+    return ids[-20:]
+
+
+def _parse_declared_focus(items):
+    """模型若调用 focus_on(trip_id)，以它为准。"""
+    import json as _json
+    for it in reversed(items):
+        if it.get("type") == "function_call" and it.get("name") == "focus_on":
+            try:
+                return _json.loads(it.get("arguments") or "{}").get("trip_id")
+            except ValueError:
+                return None
+    return None
+
+
+def _parse_detail_focus(items):
+    """模型查了 trip_detail，说明它认为这是当前对象。"""
+    import json as _json
+    for it in reversed(items):
+        if it.get("type") == "function_call" and it.get("name") == "trip_detail":
+            try:
+                return _json.loads(it.get("arguments") or "{}").get("trip_id")
+            except ValueError:
+                return None
+    return None
+
+
+def _update_focus(name, items, question=""):
+    """每轮结束更新三种焦点，并做衰减。返回新的 focus dict。"""
+    meta = load_meta(name)
+    focus = dict(meta.get("focus") or {})
+    focus.setdefault("current", None)
+    focus.setdefault("last_set", None)
+    focus.setdefault("recent", [])
+
+    # ① 跨天：current 降级进 recent
+    cur = focus.get("current")
+    if cur and _days_between(_today(), cur.get("at") or "") >= 1:
+        focus["recent"] = ([cur] + focus["recent"])[:10]
+        focus["current"] = None
+        cur = None
+
+    # ② 推断当前对象：显式声明 > 用户话里的城市/月份 > trip_detail > 唯一 trip_query
+    trips = _all_trips()
+    by_id = {t.get("id"): t for t in trips}
+    target = None
+
+    declared = _parse_declared_focus(items)
+    if declared and declared in by_id:
+        target = by_id[declared]
+    if not target:
+        target = _match_by_text(question)
+    if not target:
+        detail_id = _parse_detail_focus(items)
+        if detail_id in by_id:
+            target = by_id[detail_id]
+    if not target:
+        ids = _parse_last_set(items)
+        if len(ids) == 1 and ids[0] in by_id:
+            target = by_id[ids[0]]
+
+    # ③ 结果集（量词"都"指向它）
+    last_ids = _parse_last_set(items)
+    if last_ids:
+        focus["last_set"] = {"ids": last_ids[:50], "at": _now()}
+
+    # ④ 更新 current 与衰减
+    if target:
+        brief = _trip_brief(target)
+        brief.update({"held": 0, "at": _now()})
+        focus["current"] = brief
+        recent = [r for r in focus["recent"] if r.get("id") != brief["id"]]
+        focus["recent"] = ([brief] + recent)[:10]
+    elif cur:
+        held = int(cur.get("held") or 0) + 1
+        if held >= FOCUS_HOLD_DROP:
+            focus["current"] = None
+        else:
+            cur = dict(cur, held=held)
+            focus["current"] = cur
+            if held >= FOCUS_HOLD_STALE:
+                focus["current"]["stale"] = True
+
+    # ⑤ recent 只留最近 N 天
+    focus["recent"] = [r for r in focus["recent"]
+                       if _days_between(_today(), r.get("at") or "") < FOCUS_RECENT_DAYS][:10]
+    return focus
+
+
+def focus_preamble(focus):
+    """把焦点渲染成一段 user 消息（易变内容，不能进 instructions）。"""
+    if not focus:
+        return None
+    lines = []
+    cur = focus.get("current")
+    if cur:
+        tag = "（可能已过期，若非本意请确认）" if cur.get("stale") else ""
+        lines.append("【当前关注】%s，%s ~ %s（trip_id=%s）%s。"
+                     "『它 / 这趟 / 那趟』指这一趟，不要再去查别的行程。" % (
+                         cur.get("title") or cur.get("city") or "上一趟",
+                         cur.get("start") or "?", cur.get("end") or "?",
+                         cur.get("id"), tag))
+    last_set = focus.get("last_set") or {}
+    if last_set.get("ids"):
+        lines.append("【上一轮结果集】共 %d 条（trip_id：%s）。"
+                     "用户说『都 / 这些 / 一共』时指这一组，不是全部行程。" % (
+                         len(last_set["ids"]), "、".join(last_set["ids"][:8])))
+    if not lines:
+        return None
+    return "\n".join(lines)
+
+
+def instructions_for(ws, meta=None):
     """基础指令 + 差旅助手人设 + 工作区规范。"""
     base = (
         "你是一个**差旅助手**，只处理行程规划、差旅预算、机票/酒店/天气查询、"
@@ -586,6 +812,20 @@ def cmd_commit(name, ws_name=None):
     return 0
 
 
+
+# 表达"要安排行程"的意图词。全都没有时，判定为纯查询会话，不做抽取入库。
+PLAN_WORDS = ("打算", "计划", "想去", "要去", "准备去", "帮我安排", "安排一下",
+              "订", "改期", "推迟", "取消", "预算", "出差", "旅行", "玩",
+              "去趟", "出发", "返程")
+
+
+def is_planning_session(items):
+    """会话里有没有"新安排"的意图。没有就只生成交接卡，不抽取实体。"""
+    text = " ".join(str(it.get("content") or "") for it in items
+                    if it.get("role") == "user")
+    return any(w in text for w in PLAN_WORDS)
+
+
 def commit(name, items, ws):
     """会话收尾：抽结构化差旅入库 + 生成交接卡。"""
     if not items:
@@ -594,15 +834,21 @@ def commit(name, items, ws):
         import travel_store
         import trip_extract
         store = travel_store.Store()
+        if not is_planning_session(items):
+            print("  [入库] 本次是查询类会话，跳过实体抽取（只生成交接卡）")
+            card = trip_extract.commit_handoff(store, items, name, ws["name"])
+            print("  [入库] 交接卡 %s" % ("已生成" if card else "无"))
+            return
         print("  [入库] 正在抽取差旅信息…")
         st = trip_extract.commit_session(store, items, name, ws["name"])
         if st.get("error"):
             print("  [入库] 跳过：%s" % st["error"])
             return
         card = trip_extract.commit_handoff(store, items, name, ws["name"])
-        print("  [入库] 行程 %d 条（新增 %d / 更新 %d，丢弃 %d）· 预订 %d · 未决 %d · 交接卡 %s" % (
-            st["trips"], st["inserted"], st["updated"], st["dropped"],
-            st["bookings"], st["questions"], "已生成" if card else "无"))
+        print("  [入库] 行程 %d 条（新增 %d / 更新 %d / 无变化 %d / 丢弃 %d）· 预订 %d · 未决 %d · 交接卡 %s" % (
+            st["trips"], st["inserted"], st["updated"], st.get("unchanged", 0),
+            st["dropped"], st["bookings"], st["questions"],
+            "已生成" if card else "无"))
     except Exception as e:
         print("  [入库] 失败：%s: %s" % (type(e).__name__, str(e)[:160]))
 

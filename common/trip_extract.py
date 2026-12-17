@@ -105,6 +105,20 @@ def _source(session, quotes, field, text, by="user"):
     return S.make_source(session, [], quote or "", by)
 
 
+
+def _existing_id(store, doc):
+    """按 dedupe_key 查库：已有同城市+同日期的记录就复用它的 id。
+
+    为什么需要：抽取生成的 id 是哈希值，与库里既有的 id 未必相同。
+    若只按 id 判重，同一次行程会被反复插入（"查询会话把历史行程又写了一遍"）。
+    """
+    try:
+        rows = store.find("trips", {"dedupe_key": doc.get("dedupe_key") or ""}, 1)
+    except Exception:
+        return None
+    return rows[0]["id"] if rows else None
+
+
 def build_trip(raw, session, workspace, text):
     """把一条原始 trip 转成入库文档；关键字段校验不过就返回 None。"""
     quotes = raw.get("quotes") or {}
@@ -241,7 +255,7 @@ def commit_session(store, items, session, workspace):
     data = _ask_json(PROMPT, text)
     raw_trips = data.get("trips") if isinstance(data, dict) else None
     stats = {"trips": 0, "bookings": 0, "questions": 0, "inserted": 0,
-             "updated": 0, "dropped": 0, "error": None}
+             "updated": 0, "unchanged": 0, "dropped": 0, "error": None}
 
     for raw in raw_trips or []:
         if not isinstance(raw, dict):
@@ -250,9 +264,18 @@ def commit_session(store, items, session, workspace):
         if not trip:
             stats["dropped"] += 1
             continue
+
+        existing = _existing_id(store, trip)
+        if existing:
+            trip["id"] = existing            # 复用已有记录，避免重复插入
         _, action = store.upsert("trips", trip, session)
         stats["trips"] += 1
-        stats["inserted" if action == "inserted" else "updated"] += 1
+        if action == "inserted":
+            stats["inserted"] += 1
+        elif action == "updated":
+            stats["updated"] += 1
+        else:
+            stats["unchanged"] = stats.get("unchanged", 0) + 1
 
         for booking in build_bookings(raw, trip, session, text):
             store.upsert("bookings", booking, session)

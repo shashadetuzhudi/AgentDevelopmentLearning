@@ -187,6 +187,7 @@ def store_roundtrip_and_purge():
     store = travel_store.Store(dbname="travelPlan_eval")
     if not store.online:
         return True, {"skipped": "MongoDB 不可用，跳过（不算失败）"}
+    store.purge(drop_db=True)          # 先清空：否则夹具残留会让计数断言失真
     try:
         doc = {"id": S.make_id("t", "eval", "东京", "2026-12-23"),
                "workspace": "eval", "title": "评测用行程",
@@ -257,6 +258,92 @@ def no_personal_secrets():
             if patterns.search(text):
                 hits.append(os.path.relpath(path, BASE))
     return not hits, {"hits": hits}
+
+
+
+# ── E12 空值不覆盖已有事实 ─────────────────────────────────
+@check("merge_keeps_facts")
+def merge_keeps_facts():
+    """查询会话抽取出的空字段，曾把已有记录的出发地/人数/支付状态冲掉。"""
+    import travel_store
+
+    old = {"id": "t_x", "title": "东京·旅行（2025-08）", "origin": {"city": "上海"},
+           "destination": {"city": "东京", "country": "日本"},
+           "travelers": [{"name": "本人", "relation": "self", "count": 2}],
+           "budget": {"currency": "CNY", "total_amount_minor": 4500000,
+                      "paid_amount_minor": 4500000, "payment_status": "paid"},
+           "notes": "含购物，住新宿"}
+    new = {"id": "t_x", "title": "2025年8月东京双人5天旅行", "origin": {"city": None},
+           "destination": {"city": "东京", "country": None},
+           "travelers": [], "notes": "2 人 5 天",
+           "budget": {"currency": "CNY", "total_amount_minor": 4500000,
+                      "paid_amount_minor": 0, "payment_status": "unpaid"}}
+
+    merged = travel_store._merge_new_into_old(old, new)
+    cases = {
+        "origin_kept": merged["origin"]["city"] == "上海",
+        "country_kept": merged["destination"]["country"] == "日本",
+        "travelers_kept": merged["travelers"] == old["travelers"],
+        "paid_kept": merged["budget"]["paid_amount_minor"] == 4500000,
+        "payment_kept": merged["budget"]["payment_status"] == "paid",
+        "title_frozen": merged["title"] == old["title"],
+        "notes_frozen": merged["notes"] == old["notes"],
+    }
+    return all(cases.values()), cases
+
+
+
+# ── E13 查询会话不改库（后置检查）───────────────────────────
+@check("db_untouched_after_query")
+def db_untouched_after_query():
+    """纯查询会话结束入库时，不应产生任何 revision 提升或新变更。"""
+    import travel_store
+    store = travel_store.Store(dbname="travelPlan")
+    if not store.online:
+        return True, {"skipped": "MongoDB 不可用"}
+    trips = store.all("trips")
+    bumped = [t["id"] for t in trips if int(t.get("revision") or 1) > 1]
+    changes = store.status()["change_events"]
+    ok = not bumped and changes <= 4          # 夹具自带 4 条
+    return ok, {"revision_bumped": bumped, "change_events": changes,
+                "trips": len(trips)}
+
+
+
+# ── 库快照（供前后置比对，避免用绝对条数）─────────────────
+PRE_STATE = {}
+
+
+@check("db_snapshot")
+def db_snapshot():
+    """记录当前库状态，供后置检查比对。"""
+    import travel_store
+    store = travel_store.Store(dbname="travelPlan")
+    if not store.online:
+        return True, {"skipped": "MongoDB 不可用"}
+    snap = {"rev": {t["id"]: int(t.get("revision") or 1) for t in store.all("trips")},
+            "changes": store.status()["change_events"]}
+    PRE_STATE.clear()
+    PRE_STATE.update(snap)
+    return True, {"trips": len(snap["rev"]), "changes": snap["changes"]}
+
+
+@check("db_unchanged_since_snapshot")
+def db_unchanged_since_snapshot():
+    """与快照比对：不应有任何 revision 提升，也不应有新增变更。"""
+    import travel_store
+    store = travel_store.Store(dbname="travelPlan")
+    if not store.online or not PRE_STATE:
+        return True, {"skipped": "无快照"}
+    now_rev = {t["id"]: int(t.get("revision") or 1) for t in store.all("trips")}
+    bumped = [tid for tid, rev in now_rev.items()
+              if rev > PRE_STATE["rev"].get(tid, 1)]
+    added = [tid for tid in now_rev if tid not in PRE_STATE["rev"]]
+    now_changes = store.status()["change_events"]
+    new_changes = now_changes - PRE_STATE["changes"]
+    ok = not bumped and not added and new_changes <= 0
+    return ok, {"revision_bumped": bumped, "trips_added": added,
+                "new_changes": new_changes}
 
 
 # ── 运行入口 ───────────────────────────────────────────────

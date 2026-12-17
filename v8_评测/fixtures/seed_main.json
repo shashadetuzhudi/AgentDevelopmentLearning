@@ -1,0 +1,1917 @@
+{
+ "schema": "eval-fixture/1",
+ "generated_at": "2026-12-17T10:00:00",
+ "note": "评测夹具：33 条行程 + 5 条预订 + 4 条变更。金额单位=分。",
+ "trips": [
+  {
+   "id": "t_2025_trip_local",
+   "workspace": "main",
+   "title": "上海·旅行（2025-03）",
+   "destination": {
+    "city": "上海",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-03-08",
+   "end_date": "2025-03-09",
+   "timezone": "Asia/Shanghai",
+   "purpose": "旅行",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 200000,
+    "paid_amount_minor": 200000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "上海|2025-03-08",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "本地佘山周末，不住店",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_trip_cd",
+   "workspace": "main",
+   "title": "成都·旅行（2025-05）",
+   "destination": {
+    "city": "成都",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-05-01",
+   "end_date": "2025-05-04",
+   "timezone": "Asia/Shanghai",
+   "purpose": "旅行",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 800000,
+    "paid_amount_minor": 800000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    },
+    {
+     "name": "同行人",
+     "relation": "other",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "成都|2025-05-01",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "五一，宽窄巷子+熊猫基地",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_trip_tyo",
+   "workspace": "main",
+   "title": "东京·旅行（2025-08）",
+   "destination": {
+    "city": "东京",
+    "country": "日本"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-08-10",
+   "end_date": "2025-08-15",
+   "timezone": "Asia/Shanghai",
+   "purpose": "旅行",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 4500000,
+    "paid_amount_minor": 4500000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    },
+    {
+     "name": "同行人",
+     "relation": "other",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "东京|2025-08-10",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "含购物，住新宿",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_trip_par",
+   "workspace": "main",
+   "title": "巴黎·旅行（2025-10）",
+   "destination": {
+    "city": "巴黎",
+    "country": "法国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-10-02",
+   "end_date": "2025-10-06",
+   "timezone": "Asia/Shanghai",
+   "purpose": "旅行",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 3800000,
+    "paid_amount_minor": 3800000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "巴黎|2025-10-02",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "国庆",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_trip_isl",
+   "workspace": "main",
+   "title": "雷克雅未克·旅行（2025-11）",
+   "destination": {
+    "city": "雷克雅未克",
+    "country": "冰岛"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-11-20",
+   "end_date": "2025-11-28",
+   "timezone": "Asia/Shanghai",
+   "purpose": "旅行",
+   "status": "cancelled",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 5200000,
+    "paid_amount_minor": 0,
+    "payment_status": "unpaid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    },
+    {
+     "name": "同行人",
+     "relation": "other",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "雷克雅未克|2025-11-20",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "计划已生成，因签证未出取消",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_biz_bj",
+   "workspace": "main",
+   "title": "北京·出差（2025-01）",
+   "destination": {
+    "city": "北京",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-01-14",
+   "end_date": "2025-01-16",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 420000,
+    "paid_amount_minor": 420000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "北京|2025-01-14",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "季度评审",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_biz_sz",
+   "workspace": "main",
+   "title": "深圳·出差（2025-02）",
+   "destination": {
+    "city": "深圳",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-02-18",
+   "end_date": "2025-02-20",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 390000,
+    "paid_amount_minor": 390000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "深圳|2025-02-18",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "供应商对接",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_biz_shim",
+   "workspace": "main",
+   "title": "上海·出差（2025-03）",
+   "destination": {
+    "city": "上海",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-03-25",
+   "end_date": "2025-03-25",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 0,
+    "paid_amount_minor": 0,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "上海|2025-03-25",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "本地客户会议，无住宿",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_biz_hz",
+   "workspace": "main",
+   "title": "杭州·出差（2025-04）",
+   "destination": {
+    "city": "杭州",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-04-09",
+   "end_date": "2025-04-10",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 210000,
+    "paid_amount_minor": 210000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "杭州|2025-04-09",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "项目启动会",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_biz_sin",
+   "workspace": "main",
+   "title": "新加坡·出差（2025-06）",
+   "destination": {
+    "city": "新加坡",
+    "country": "新加坡"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-06-03",
+   "end_date": "2025-06-06",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 1280000,
+    "paid_amount_minor": 1280000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "新加坡|2025-06-03",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "海外客户拜访",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_biz_gz",
+   "workspace": "main",
+   "title": "广州·出差（2025-07）",
+   "destination": {
+    "city": "广州",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-07-15",
+   "end_date": "2025-07-17",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 360000,
+    "paid_amount_minor": 360000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "广州|2025-07-15",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "展会",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_biz_shexpo",
+   "workspace": "main",
+   "title": "上海·出差（2025-08）",
+   "destination": {
+    "city": "上海",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-08-21",
+   "end_date": "2025-08-21",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 0,
+    "paid_amount_minor": 0,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "上海|2025-08-21",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "本地展会，当日往返",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_biz_fra",
+   "workspace": "main",
+   "title": "法兰克福·出差（2025-09）",
+   "destination": {
+    "city": "法兰克福",
+    "country": "德国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-09-08",
+   "end_date": "2025-09-12",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 1860000,
+    "paid_amount_minor": 1860000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "法兰克福|2025-09-08",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "海外展会",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_biz_nyc",
+   "workspace": "main",
+   "title": "纽约·出差（2025-11）",
+   "destination": {
+    "city": "纽约",
+    "country": "美国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-11-03",
+   "end_date": "2025-11-07",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 2150000,
+    "paid_amount_minor": 2150000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "纽约|2025-11-03",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "原定 10-27，客户改期后成行",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_biz_cd2",
+   "workspace": "main",
+   "title": "成都·出差（2025-12）",
+   "destination": {
+    "city": "成都",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-12-09",
+   "end_date": "2025-12-11",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 340000,
+    "paid_amount_minor": 340000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "成都|2025-12-09",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "年终复盘",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_biz_sel_cx",
+   "workspace": "main",
+   "title": "首尔·出差（2025-06）",
+   "destination": {
+    "city": "首尔",
+    "country": "韩国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-06-24",
+   "end_date": "2025-06-26",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "cancelled",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 980000,
+    "paid_amount_minor": 0,
+    "payment_status": "unpaid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "首尔|2025-06-24",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "客户临时取消会议",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2025_biz_xa_cx",
+   "workspace": "main",
+   "title": "西安·出差（2025-09）",
+   "destination": {
+    "city": "西安",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2025-09-23",
+   "end_date": "2025-09-24",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "cancelled",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 260000,
+    "paid_amount_minor": 0,
+    "payment_status": "unpaid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "西安|2025-09-23",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "项目延期，计划作废",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2026_trip_local",
+   "workspace": "main",
+   "title": "上海·旅行（2026-02）",
+   "destination": {
+    "city": "上海",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2026-02-14",
+   "end_date": "2026-02-15",
+   "timezone": "Asia/Shanghai",
+   "purpose": "旅行",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 180000,
+    "paid_amount_minor": 180000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    },
+    {
+     "name": "同行人",
+     "relation": "other",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "上海|2026-02-14",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "本地亲子乐园",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2026_trip_xa",
+   "workspace": "main",
+   "title": "西安·旅行（2026-04）",
+   "destination": {
+    "city": "西安",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2026-04-04",
+   "end_date": "2026-04-06",
+   "timezone": "Asia/Shanghai",
+   "purpose": "旅行",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 620000,
+    "paid_amount_minor": 620000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    },
+    {
+     "name": "同行人",
+     "relation": "other",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "西安|2026-04-04",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "清明",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2026_trip_sel",
+   "workspace": "main",
+   "title": "首尔·旅行（2026-07）",
+   "destination": {
+    "city": "首尔",
+    "country": "韩国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2026-07-20",
+   "end_date": "2026-07-24",
+   "timezone": "Asia/Shanghai",
+   "purpose": "旅行",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 2600000,
+    "paid_amount_minor": 2600000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    },
+    {
+     "name": "同行人",
+     "relation": "other",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "首尔|2026-07-20",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "暑期",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2026_trip_hkd",
+   "workspace": "main",
+   "title": "札幌·旅行（2026-10）",
+   "destination": {
+    "city": "札幌",
+    "country": "日本"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2026-10-01",
+   "end_date": "2026-10-07",
+   "timezone": "Asia/Shanghai",
+   "purpose": "旅行",
+   "status": "cancelled",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 3100000,
+    "paid_amount_minor": 0,
+    "payment_status": "unpaid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    },
+    {
+     "name": "同行人",
+     "relation": "other",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "札幌|2026-10-01",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "国庆，因家人行程冲突取消",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2026_biz_bj",
+   "workspace": "main",
+   "title": "北京·出差（2026-01）",
+   "destination": {
+    "city": "北京",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2026-01-20",
+   "end_date": "2026-01-22",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 430000,
+    "paid_amount_minor": 430000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "北京|2026-01-20",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "年度规划会",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2026_biz_shim",
+   "workspace": "main",
+   "title": "上海·出差（2026-02）",
+   "destination": {
+    "city": "上海",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2026-02-26",
+   "end_date": "2026-02-26",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 0,
+    "paid_amount_minor": 0,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "上海|2026-02-26",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "本地客户拜访",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2026_biz_sz2",
+   "workspace": "main",
+   "title": "苏州·出差（2026-03）",
+   "destination": {
+    "city": "苏州",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2026-03-18",
+   "end_date": "2026-03-19",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 220000,
+    "paid_amount_minor": 220000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "苏州|2026-03-18",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "工厂审核",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2026_biz_sz3",
+   "workspace": "main",
+   "title": "深圳·出差（2026-05）",
+   "destination": {
+    "city": "深圳",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2026-05-12",
+   "end_date": "2026-05-14",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 410000,
+    "paid_amount_minor": 410000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "深圳|2026-05-12",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "产品发布会",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2026_biz_shexpo2",
+   "workspace": "main",
+   "title": "上海·出差（2026-06）",
+   "destination": {
+    "city": "上海",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2026-06-11",
+   "end_date": "2026-06-11",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 0,
+    "paid_amount_minor": 0,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "上海|2026-06-11",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "本地行业论坛",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2026_biz_tyo",
+   "workspace": "main",
+   "title": "东京·出差（2026-08）",
+   "destination": {
+    "city": "东京",
+    "country": "日本"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2026-08-04",
+   "end_date": "2026-08-07",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 1680000,
+    "paid_amount_minor": 1680000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "东京|2026-08-04",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "原定 07-28，改期后成行",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2026_biz_muc",
+   "workspace": "main",
+   "title": "慕尼黑·出差（2026-09）",
+   "destination": {
+    "city": "慕尼黑",
+    "country": "德国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2026-09-15",
+   "end_date": "2026-09-19",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 1940000,
+    "paid_amount_minor": 1940000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "慕尼黑|2026-09-15",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "海外客户年度会谈",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2026_biz_wh",
+   "workspace": "main",
+   "title": "武汉·出差（2026-11）",
+   "destination": {
+    "city": "武汉",
+    "country": "中国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2026-11-10",
+   "end_date": "2026-11-12",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "completed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 330000,
+    "paid_amount_minor": 330000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "武汉|2026-11-10",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "分公司巡检",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2026_biz_sin_cx",
+   "workspace": "main",
+   "title": "新加坡·出差（2026-06）",
+   "destination": {
+    "city": "新加坡",
+    "country": "新加坡"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2026-06-17",
+   "end_date": "2026-06-19",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "cancelled",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 1120000,
+    "paid_amount_minor": 0,
+    "payment_status": "unpaid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "新加坡|2026-06-17",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "预算冻结，行程取消",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2027_biz_par",
+   "workspace": "main",
+   "title": "巴黎·出差（2027-01）",
+   "destination": {
+    "city": "巴黎",
+    "country": "法国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2027-01-12",
+   "end_date": "2027-01-16",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "planning",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 2000000,
+    "paid_amount_minor": 0,
+    "payment_status": "unpaid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "巴黎|2027-01-12",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "已提预算，待批",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2027_trip_kyo",
+   "workspace": "main",
+   "title": "京都·旅行（2027-04）",
+   "destination": {
+    "city": "京都",
+    "country": "日本"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2027-04-02",
+   "end_date": "2027-04-08",
+   "timezone": "Asia/Shanghai",
+   "purpose": "旅行",
+   "status": "planning",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 3000000,
+    "paid_amount_minor": 0,
+    "payment_status": "unpaid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    },
+    {
+     "name": "同行人",
+     "relation": "other",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "京都|2027-04-02",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "樱花季，酒店未定",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "t_2027_biz_nyc",
+   "workspace": "main",
+   "title": "纽约·出差（2027-03）",
+   "destination": {
+    "city": "纽约",
+    "country": "美国"
+   },
+   "origin": {
+    "city": "上海"
+   },
+   "start_date": "2027-03-09",
+   "end_date": "2027-03-13",
+   "timezone": "Asia/Shanghai",
+   "purpose": "出差",
+   "status": "confirmed",
+   "budget": {
+    "currency": "CNY",
+    "unit_amount_minor": null,
+    "unit_basis": "total",
+    "quantity": null,
+    "total_amount_minor": 2300000,
+    "paid_amount_minor": 0,
+    "payment_status": "unpaid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "travelers": [
+    {
+     "name": "本人",
+     "relation": "self",
+     "count": 1
+    }
+   ],
+   "assumptions": [],
+   "dedupe_key": "纽约|2027-03-09",
+   "merged_from": [],
+   "source": {
+    "session_id": "fixture",
+    "message_ids": [],
+    "quote": "",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-17T10:00:00"
+   },
+   "notes": "机票已出，酒店待订",
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  }
+ ],
+ "bookings": [
+  {
+   "id": "b_2025_tyo_hotel",
+   "trip_id": "t_2025_trip_tyo",
+   "workspace": "main",
+   "kind": "lodging",
+   "title": "新宿华盛顿酒店",
+   "status": "ordered",
+   "city": null,
+   "check_in": "2025-08-10",
+   "check_out": "2025-08-15",
+   "nights": 5,
+   "room_count": 1,
+   "guest_count": 2,
+   "room_type": "大床房",
+   "breakfast_included": true,
+   "cost": {
+    "currency": "CNY",
+    "unit_amount_minor": 90000,
+    "unit_basis": "room_night",
+    "quantity": null,
+    "total_amount_minor": 540000,
+    "paid_amount_minor": 540000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "supplier_confirmation": null,
+   "source": {
+    "session_id": "fixture",
+    "quote": "",
+    "asserted_by": "user"
+   },
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "b_2025_tyo_flt",
+   "trip_id": "t_2025_trip_tyo",
+   "workspace": "main",
+   "kind": "flight",
+   "title": "MU575 浦东-成田",
+   "status": "ordered",
+   "city": null,
+   "check_in": null,
+   "check_out": null,
+   "nights": null,
+   "room_count": null,
+   "guest_count": 2,
+   "room_type": null,
+   "breakfast_included": null,
+   "cost": {
+    "currency": "CNY",
+    "unit_amount_minor": 210000,
+    "unit_basis": "person_trip",
+    "quantity": null,
+    "total_amount_minor": 840000,
+    "paid_amount_minor": 840000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "supplier_confirmation": null,
+   "source": {
+    "session_id": "fixture",
+    "quote": "",
+    "asserted_by": "user"
+   },
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "b_2025_nyc_flt",
+   "trip_id": "t_2025_biz_nyc",
+   "workspace": "main",
+   "kind": "flight",
+   "title": "CA981 浦东-纽约",
+   "status": "ordered",
+   "city": null,
+   "check_in": null,
+   "check_out": null,
+   "nights": null,
+   "room_count": null,
+   "guest_count": 1,
+   "room_type": null,
+   "breakfast_included": null,
+   "cost": {
+    "currency": "CNY",
+    "unit_amount_minor": 1180000,
+    "unit_basis": "person_trip",
+    "quantity": null,
+    "total_amount_minor": 1180000,
+    "paid_amount_minor": 1180000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "supplier_confirmation": null,
+   "source": {
+    "session_id": "fixture",
+    "quote": "",
+    "asserted_by": "user"
+   },
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "b_2025_nyc_hotel",
+   "trip_id": "t_2025_biz_nyc",
+   "workspace": "main",
+   "kind": "lodging",
+   "title": "曼哈顿中城酒店",
+   "status": "ordered",
+   "city": null,
+   "check_in": "2025-11-03",
+   "check_out": "2025-11-08",
+   "nights": 5,
+   "room_count": 1,
+   "guest_count": 1,
+   "room_type": "标准间",
+   "breakfast_included": true,
+   "cost": {
+    "currency": "CNY",
+    "unit_amount_minor": 160000,
+    "unit_basis": "room_night",
+    "quantity": null,
+    "total_amount_minor": 800000,
+    "paid_amount_minor": 800000,
+    "payment_status": "paid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "supplier_confirmation": null,
+   "source": {
+    "session_id": "fixture",
+    "quote": "",
+    "asserted_by": "user"
+   },
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  },
+  {
+   "id": "b_2027_par_hotel",
+   "trip_id": "t_2027_biz_par",
+   "workspace": "main",
+   "kind": "lodging",
+   "title": "巴黎歌剧院附近酒店",
+   "status": "chosen",
+   "city": null,
+   "check_in": "2027-01-12",
+   "check_out": "2027-01-16",
+   "nights": 4,
+   "room_count": 1,
+   "guest_count": 1,
+   "room_type": "标准间",
+   "breakfast_included": null,
+   "cost": {
+    "currency": "CNY",
+    "unit_amount_minor": 145000,
+    "unit_basis": "room_night",
+    "quantity": null,
+    "total_amount_minor": 580000,
+    "paid_amount_minor": 0,
+    "payment_status": "unpaid",
+    "includes_tax": null,
+    "derived": false
+   },
+   "supplier_confirmation": null,
+   "source": {
+    "session_id": "fixture",
+    "quote": "",
+    "asserted_by": "user"
+   },
+   "created_at": "2026-12-17T10:00:00",
+   "updated_at": "2026-12-17T10:00:00",
+   "revision": 1
+  }
+ ],
+ "open_questions": [],
+ "change_events": [
+  {
+   "id": "c_nyc_date",
+   "entity_type": "trip",
+   "entity_id": "t_2025_biz_nyc",
+   "trip_id": "t_2025_biz_nyc",
+   "field_path": "start_date",
+   "old_value": "2025-10-27",
+   "new_value": "2025-11-03",
+   "reason": "客户要求推迟一周",
+   "changed_at": "2025-10-15T09:20:00",
+   "source": {
+    "session_id": "fixture",
+    "quote": "客户要求推迟一周",
+    "asserted_by": "user",
+    "asserted_at": "2025-10-15T09:20:00"
+   }
+  },
+  {
+   "id": "c_nyc_end",
+   "entity_type": "trip",
+   "entity_id": "t_2025_biz_nyc",
+   "trip_id": "t_2025_biz_nyc",
+   "field_path": "end_date",
+   "old_value": "2025-10-31",
+   "new_value": "2025-11-07",
+   "reason": "随开始日期顺延",
+   "changed_at": "2025-10-15T09:20:00",
+   "source": {
+    "session_id": "fixture",
+    "quote": "随开始日期顺延",
+    "asserted_by": "user",
+    "asserted_at": "2025-10-15T09:20:00"
+   }
+  },
+  {
+   "id": "c_tyo_date",
+   "entity_type": "trip",
+   "entity_id": "t_2026_biz_tyo",
+   "trip_id": "t_2026_biz_tyo",
+   "field_path": "start_date",
+   "old_value": "2026-07-28",
+   "new_value": "2026-08-04",
+   "reason": "客户工厂检修，推迟一周",
+   "changed_at": "2026-07-05T14:02:00",
+   "source": {
+    "session_id": "fixture",
+    "quote": "客户工厂检修，推迟一周",
+    "asserted_by": "user",
+    "asserted_at": "2026-07-05T14:02:00"
+   }
+  },
+  {
+   "id": "c_par_budget",
+   "entity_type": "trip",
+   "entity_id": "t_2027_biz_par",
+   "trip_id": "t_2027_biz_par",
+   "field_path": "budget",
+   "old_value": "1500000",
+   "new_value": "2000000",
+   "reason": "客户增加一天议程",
+   "changed_at": "2026-12-10T16:30:00",
+   "source": {
+    "session_id": "fixture",
+    "quote": "客户增加一天议程",
+    "asserted_by": "user",
+    "asserted_at": "2026-12-10T16:30:00"
+   }
+  }
+ ]
+}

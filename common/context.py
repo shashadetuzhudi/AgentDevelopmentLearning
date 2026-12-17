@@ -73,12 +73,19 @@ def split_old_recent(items, keep_turns):
     return items[:cut], items[cut:], cut
 
 
-def build_view(items, keep_turns, summary=None):
-    """构造本次请求的 input：丢弃 reasoning + 保留最近 N 轮 + 前插历史摘要。"""
+def build_view(items, keep_turns, summary=None, preamble=None):
+    """构造本次请求的 input：丢弃 reasoning + 保留最近 N 轮 + 前插摘要与前言。
+
+    preamble 是"每轮都可能变"的上下文（如当前关注对象）。它必须放这里（user 消息），
+    不能放 instructions——instructions 是稳定前缀，改动会破坏 prompt 缓存。
+    """
     recent_src = items
     if summary:
         _, recent_src, _ = split_old_recent(items, keep_turns)
     view = []
+    for text in (preamble or []):
+        if text and str(text).strip():
+            view.append({"role": "user", "content": str(text).strip()})
     if summary:
         view.append({"role": "user",
                      "content": "【此前对话摘要，供参考】\n" + summary.strip()})

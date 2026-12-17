@@ -41,21 +41,29 @@ def trip_query(args):
 
     city = (args.get("city") or "").strip() or None
     year = str(args.get("year") or "").strip() or None
+    month = args.get("month")
     status = (args.get("status") or "").strip() or None
     workspace = (args.get("workspace") or "").strip() or None
+    start_from = (args.get("start_from") or "").strip() or None
+    start_to = (args.get("start_to") or "").strip() or None
 
-    rows = store.query_trips(city=city, year=year, status=status,
-                             workspace=workspace, limit=int(args.get("limit") or 20))
+    rows = store.query_trips(city=city, year=year, month=month, status=status,
+                             workspace=workspace, start_from=start_from,
+                             start_to=start_to, limit=int(args.get("limit") or 20))
     if not rows:
         return json.dumps({"found": 0, "note": "差旅库里没有匹配的行程。不要编造，直接告诉用户没查到。"},
                           ensure_ascii=False)
 
     out = {
         "found": len(rows),
-        "filters": {k: v for k, v in {"city": city, "year": year,
-                                      "status": status, "workspace": workspace}.items() if v},
+        "filters": {k: v for k, v in {"city": city, "year": year, "month": month,
+                                      "status": status, "workspace": workspace,
+                                      "start_from": start_from,
+                                      "start_to": start_to}.items() if v},
         "trips": [_fmt_trip(doc, brief=args.get("brief", True)) for doc in rows],
-        "note": "数据来自结构化差旅库（用户确认过的事实）；金额单位见每个字段。",
+        "note": "数据来自结构化差旅库（用户确认过的事实）；金额单位见每个字段。"
+                + ("唯一匹配，就是用户说的那一趟，可以直接用 trip_detail 看细节。"
+                   if len(rows) == 1 else ""),
     }
     return json.dumps(out, ensure_ascii=False)
 
@@ -99,7 +107,23 @@ def trip_detail(args):
     return json.dumps(out, ensure_ascii=False)
 
 
-FUNCS = {"trip_query": trip_query, "trip_detail": trip_detail}
+def focus_on(args):
+    """显式声明「当前在说这一趟」，供后续指代使用。"""
+    trip_id = (args.get("trip_id") or "").strip()
+    if not trip_id:
+        return json.dumps({"error": "需要 trip_id"}, ensure_ascii=False)
+    store = travel_store.Store()
+    doc = store.get("trips", trip_id)
+    if not doc:
+        return json.dumps({"error": "没有这个 trip_id：%s" % trip_id}, ensure_ascii=False)
+    city = (doc.get("destination") or {}).get("city") or "?"
+    return json.dumps({"focused": trip_id, "title": doc.get("title"),
+                       "city": city, "start_date": doc.get("start_date"),
+                       "note": "已记录为当前关注对象，后续『它/这趟』都指它。"},
+                      ensure_ascii=False)
+
+
+FUNCS = {"trip_query": trip_query, "trip_detail": trip_detail, "focus_on": focus_on}
 
 TOOLS = [
     {
@@ -108,6 +132,8 @@ TOOLS = [
         "description": (
             "查询用户已记录的**差旅事实**（结构化）：去过/计划去哪、什么时候、预算、状态。\n"
             "什么时候用：问『几次』『哪几次』『什么时候』『多少钱』『还去不去』这类需要准确计数或比较的问题。\n"
+            "**一次问一趟**：用户说『3 月那趟』就给 month，说『巴黎那次』就给 city，"
+            "不要为了保险把全部行程都查出来——那会把别的行程混进答案。\n"
             "什么时候别用：问『当时是怎么说的』这种要原话的，用 recall。\n"
             "两者都可以先查 trip_query：它有数据就不用再翻会话。"
         ),
@@ -116,6 +142,12 @@ TOOLS = [
             "properties": {
                 "city": {"type": "string", "description": "目的地城市，如 东京"},
                 "year": {"type": "string", "description": "年份，如 2026"},
+                "month": {"type": "integer",
+                          "description": "月份 1-12。用户说『3 月那趟』时必须传，否则会把全年都查出来"},
+                "start_from": {"type": "string",
+                               "description": "起始日期下界 YYYY-MM-DD（含），用于『接下来』『这个月以后』"},
+                "start_to": {"type": "string",
+                             "description": "起始日期上界 YYYY-MM-DD（含）"},
                 "status": {"type": "string",
                            "description": "planning / confirmed / in_progress / completed / cancelled"},
                 "workspace": {"type": "string", "description": "限定工作区，默认全部"},
@@ -127,10 +159,28 @@ TOOLS = [
     },
     {
         "type": "function",
+        "name": "focus_on",
+        "description": (
+            "显式声明「当前在说这一趟」。\n"
+            "什么时候用：用户用『它』『这趟』而你不确定指哪一趟时；或用户显式切换话题到另一趟。\n"
+            "平时不用调——查 trip_detail 会自动记为当前关注。"
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {"trip_id": {"type": "string", "description": "要锁定为当前关注的 trip_id"}},
+            "required": ["trip_id"],
+        },
+    },
+    {
+        "type": "function",
         "name": "trip_detail",
         "description": (
             "查看某一次行程的细节：酒店/机票等预订、费用与支付状态、未决问题、字段变更历史。\n"
-            "什么时候用：用户想深入某一次行程，或要核对预算、已付未付、改动记录。"
+            "什么时候用：用户想深入某一次行程，或要核对预算、已付未付。\n"
+            "**只查用户当前问的那一趟**。上一轮已经确定对象（例如刚查过某趟），"
+            "后续『它』『这趟』『这里』都指它，不要再去查别的行程。\n"
+            "**问『原来定在什么时候』『改过没有』必须用这个**——改期历史存在变更记录里，"
+            "检索原文查不到。"
         ),
         "parameters": {
             "type": "object",

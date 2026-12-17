@@ -90,24 +90,53 @@ def run_cli(case):
 
 
 def run_agent(case):
-    """跑一次真实对话（一次性提问，结束即入库）。"""
+    """跑一次真实对话（一次性提问，结束即入库）。
+
+    若用例带 setup，则：灌夹具进 travelPlan_eval → 用 MONGO_DB 覆盖指向它 →
+    跑完清理。真实库不受影响。
+    """
     env = {"PYTHONIOENCODING": "utf-8"}
     env.update(case.get("env") or {})
-    argv = [sys.executable, "-u", CHAT,
-            "--session", case.get("session", "eval-%s" % case["id"]),
-            case["question"]]
+
+    if case.get("post_check"):
+        checks.run("db_snapshot")          # 前置快照，供后置比对
+
+    if case.get("setup"):
+        import fixtures
+        store = fixtures.open_store()
+        fixtures.apply(store, fixtures.load(case["setup"]))
+        env["MONGO_DB"] = fixtures.EVAL_DB
+    session = case.get("session", "eval-%s" % case["id"])
+    questions = case.get("questions") or [case.get("question")]
+    questions = [q for q in questions if q]
+
+    if len(questions) > 1:                     # 多轮：走交互模式，用管道喂输入
+        argv = [sys.executable, "-u", CHAT, "--session", session]
+        feed = "\n".join(questions + ["/exit"]) + "\n"
+    else:
+        argv = [sys.executable, "-u", CHAT, "--session", session, questions[0]]
+        feed = ""
+
     full_env = dict(os.environ, **env)
     try:
-        proc = subprocess.run(argv, cwd=BASE, env=full_env, input="",
+        proc = subprocess.run(argv, cwd=BASE, env=full_env, input=feed,
                               capture_output=True, text=True,
                               timeout=case.get("timeout", 600))
         return {"returncode": proc.returncode,
                 "stdout": proc.stdout + proc.stderr}
     except subprocess.TimeoutExpired:
         return {"returncode": -1, "stdout": "（超时）"}
+    finally:
+        if case.get("setup"):
+            try:
+                import fixtures
+                fixtures.open_store().purge(drop_db=True)
+            except Exception:
+                pass
 
 
-RUNNERS = {"check": run_check, "cli": run_cli, "agent": run_agent}
+RUNNERS = {"check": run_check, "cli": run_cli,
+           "agent": run_agent, "quality": run_agent}   # quality 与 agent 执行方式相同
 
 
 def main():
@@ -122,7 +151,7 @@ def main():
     if args.id:
         cases = [c for c in cases if c["id"] == args.id]
     if not args.online:
-        cases = [c for c in cases if c.get("kind") != "agent"]
+        cases = [c for c in cases if c.get("kind") not in ("agent", "quality")]
 
     fp = fingerprint()
     print("评测开始 · %s" % fp["time"])
@@ -142,6 +171,20 @@ def main():
             observation = runner(case)
         except Exception as e:
             observation = {"ok": False, "detail": {"error": repr(e)}}
+        # 后置检查：跑完模型后再验一次系统状态（如"库是否被改动"）
+        if case.get("post_check"):
+            p_ok, p_detail = checks.run(case["post_check"])
+            observation["detail"] = {"output": (observation.get("detail") or {}),
+                                     "post_check": p_detail}
+            if not p_ok:
+                observation["returncode"] = observation.get("returncode", 0)
+                observation.setdefault("stdout", "")
+                verdict, detail = grader.FAIL, {"post_check_failed": p_detail}
+                results.append(dict(case, verdict=verdict, detail=detail,
+                                    elapsed=round(time.time() - started, 2)))
+                print("❌ %-5s %-28s %s" % (case["id"], case.get("name"), grader.FAIL))
+                continue
+
         verdict, detail = grader.judge(case, observation)
         results.append(dict(case, verdict=verdict, detail=detail,
                             elapsed=round(time.time() - started, 2)))
@@ -150,6 +193,9 @@ def main():
 
     summary = grader.summarize(results)
     md = grader.markdown(results, summary, fp)
+
+    if summary.get("avg_coverage") is not None:
+        print("质量用例平均覆盖率：%.0f%%" % (summary["avg_coverage"] * 100))
 
     print("\n" + "=" * 70)
     print("通过 %d / 失败 %d / 跳过 %d ，通过率 %s" % (

@@ -18,6 +18,7 @@ DANGER = {
     "recall": "read",
     "trip_query": "read",
     "trip_detail": "read",
+    "focus_on": "read",
     "search_docs": "read",
     "get_weather": "read",
     "web_search": "read",
