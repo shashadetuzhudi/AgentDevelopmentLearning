@@ -13,6 +13,7 @@
 
 import json
 import os
+import clock
 import time
 
 import tool_meta
@@ -44,12 +45,12 @@ def _save_quota(data):
 
 
 def quota_used(workspace_name, tool, today=None):
-    today = today or time.strftime("%Y-%m-%d")
+    today = today or clock.today()
     return int(_load_quota().get(today, {}).get("%s:%s" % (workspace_name, tool), 0))
 
 
 def quota_add(workspace_name, tool):
-    today = time.strftime("%Y-%m-%d")
+    today = clock.today()
     data = _load_quota()
     day = data.setdefault(today, {})
     key = "%s:%s" % (workspace_name, tool)

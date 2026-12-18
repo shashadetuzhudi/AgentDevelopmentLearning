@@ -7,6 +7,7 @@
 """
 
 import json
+import providers.registry as data_source
 import re
 
 from file_tools import FUNCS as _FILE_FUNCS, TOOLS as _FILE_TOOLS
@@ -44,16 +45,21 @@ def calculate(args):
 
 
 def convert_currency(args):
-    """按内置汇率表换算。"""
+    """按数据源换算。返回两位小数字符串，格式与原来一致。"""
     try:
         amount = float(args.get("amount"))
     except (TypeError, ValueError):
         return "错误：amount 必须是数字"
-    src = str(args.get("from_currency", "")).strip().upper()
-    dst = str(args.get("to_currency", "")).strip().upper()
-    if src not in RATES or dst not in RATES:
+    src = str(args.get("from_currency") or "").upper()
+    dst = str(args.get("to_currency") or "").upper()
+    date = str(args.get("date") or "").strip() or None
+    try:
+        result = data_source.fx(amount, src, dst, date)
+    except KeyError:
         return "错误：不支持的币种。可用：%s" % "、".join(sorted(RATES))
-    return "%.2f" % (amount * RATES[src] / RATES[dst])
+    except Exception as e:
+        return "错误：取数失败（%s）" % e
+    return "%.2f" % result["result"]
 
 
 FUNCS = {"calculate": calculate, "convert_currency": convert_currency}
@@ -103,6 +109,8 @@ TOOLS = [
                     "amount": {"type": "number", "description": "金额数字"},
                     "from_currency": {"type": "string", "description": "原币种代码，如 USD、CNY、EUR"},
                     "to_currency": {"type": "string", "description": "目标币种代码，如 CNY、JPY"},
+                "date": {"type": "string",
+                         "description": "可选：历史汇率日期 YYYY-MM-DD；不传用最新汇率"},
                 },
                 "required": ["amount", "from_currency", "to_currency"],
             },

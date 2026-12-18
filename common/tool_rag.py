@@ -104,6 +104,52 @@ def build(all_tools, force=False):
     return added, removed, len(rows)
 
 
+def ensure(all_tools):
+    """保证索引覆盖当前全部工具。
+
+    为什么需要：加了新工具（如 v10 的 delegate）却忘了重建索引时，
+    check_sync 会报"未入索引"，而 build() 需要 embedding 服务——
+    服务没起时就永远补不上。这里退一步：**先补文本，向量置零**，
+    让 BM25 还能召回；等 embedding 恢复后再 build() 生成真向量。
+    """
+    rows, vecs, err = load()
+    if err or rows is None:
+        return False, "索引不可用：%s" % str(err)[:80]
+
+    have = {r.get("name") for r in rows}
+    missing = [s for s in all_tools
+               if (s.get("function") or s).get("name") not in have]
+    if not missing:
+        return True, "索引已覆盖全部工具（%d 个）" % len(rows)
+
+    dim = int((vecs[0] and len(vecs[0])) or 0) if vecs else 0
+    if not dim:
+        try:
+            from config import RAG as _RAG
+            dim = int(_RAG["model_dim"] or 0)
+        except Exception:
+            dim = 0
+
+    for spec in missing:
+        name = (spec.get("function") or spec).get("name")
+        text = tool_text(spec)
+        vec, err2 = embed_query(text)
+        if err2 or vec is None:
+            vec = [0.0] * dim          # 占位：BM25 仍可命中，向量检索暂不参与
+        rows.append({"name": name, "text": text, "hash": _hash(text),
+                     "no_vector": bool(err2)})
+        vecs.append(vec)
+
+    with open(_path("tools"), "w", encoding="utf-8") as f:
+        json.dump(rows, f, ensure_ascii=False, indent=1)
+    with open(_path("vec"), "wb") as f:
+        for vec in vecs:
+            f.write(array("f", vec).tobytes())
+
+    _cache["index"] = None             # 让下一次 load() 重新读盘
+    return True, "已补入 %d 个工具（向量待重建）" % len(missing)
+
+
 # ── 读取与检索 ──────────────────────────────────────────────
 
 def load():

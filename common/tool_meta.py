@@ -19,6 +19,7 @@ DANGER = {
     "trip_query": "read",
     "trip_detail": "read",
     "focus_on": "read",
+    "delegate": "read",     # 委派只读查询；子 agent 内部工具各自定级
     "search_docs": "read",
     "get_weather": "read",
     "web_search": "read",

@@ -146,3 +146,12 @@ MONGO = {
     "uri": _env("MONGO_URI", _cfg.get("mongo", "uri", fallback="mongodb://127.0.0.1:27017")),
     "db": _env("MONGO_DB", _cfg.get("mongo", "db", fallback="travelPlan")),
 }
+
+# ── 数据源（v9）────────────────────────────────────────────
+
+DATA = {
+    "mode": _env("DATA_MODE", _cfg.get("data", "mode", fallback="auto")).strip().lower(),
+    "store_db": _env("AGENT_DATA_DB", _cfg.get("data", "store_db", fallback="agent_data")),
+    "refresh_enabled": _bool(_env("REFRESH_ENABLED",
+                                  _cfg.get("data", "refresh_enabled", fallback="true"))),
+}

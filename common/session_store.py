@@ -18,11 +18,25 @@
 import contextlib
 import json
 import os
+import clock
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # 项目根目录
 WORKSPACE = "main"                                # 当前工作区（决定会话子目录）
-SESS_DIR = os.path.join(ROOT, "sessions", WORKSPACE)
+# 命名空间：评测跑测试时会设 SESS_NS=eval，会话落 sessions/eval/<工作区>/，
+# 不会污染用户自己的 sessions/main/。
+SESS_NS = (os.environ.get("SESS_NS") or "").strip()
+
+
+def _sess_dir(workspace=None):
+    parts = [ROOT, "sessions"]
+    if SESS_NS:
+        parts.append(SESS_NS)
+    parts.append(workspace or WORKSPACE)
+    return os.path.join(*parts)
+
+
+SESS_DIR = _sess_dir()
 FMT = "%Y-%m-%d %H:%M:%S"
 LEASE_SEC = 900          # 锁租约：无活动超过 15 分钟可被接管
 
@@ -44,7 +58,7 @@ def set_workspace(name):
     """切换工作区：会话落在 sessions/<工作区>/。老的根目录会话自动迁入 main。"""
     global WORKSPACE, SESS_DIR
     WORKSPACE = "".join(c for c in (name or "main") if c.isalnum() or c in "-_") or "main"
-    SESS_DIR = os.path.join(ROOT, "sessions", WORKSPACE)
+    SESS_DIR = _sess_dir(WORKSPACE)
     os.makedirs(SESS_DIR, exist_ok=True)
     _migrate_legacy()
 
@@ -98,9 +112,9 @@ def save_meta(name, items=None, **fields):
     meta.setdefault("archived", False)
     if items is not None:
         meta["items"] = items
-        meta["updated"] = time.strftime(FMT)
+        meta["updated"] = clock.now_str(FMT)
     else:
-        meta.setdefault("updated", time.strftime(FMT))
+        meta.setdefault("updated", clock.now_str(FMT))
         meta.setdefault("items", [])
     meta.update(fields)
 
@@ -179,7 +193,7 @@ def session_lock(name, takeover_after=LEASE_SEC):
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump({"pid": os.getpid(), "ts": time.time(),
-                       "at": time.strftime(FMT)}, f)
+                       "at": clock.now_str(FMT)}, f)
         yield path
     finally:
         try:
@@ -196,7 +210,7 @@ def heartbeat(name):
     if lease.get("pid") != os.getpid():
         return False
     lease["ts"] = time.time()
-    lease["at"] = time.strftime(FMT)
+    lease["at"] = clock.now_str(FMT)
     try:
         with open(path, "w", encoding="utf-8") as f:
             json.dump(lease, f)
@@ -226,7 +240,7 @@ def items_of(name):
 def clean_name(raw):
     """只留字母数字与 -_，防止 ../ 之类的路径穿越；空则回落到时间戳。"""
     name = "".join(c for c in (raw or "") if c.isalnum() or c in "-_")
-    return name or time.strftime("%Y%m%d-%H%M")
+    return name or clock.stamp()
 
 
 def unique_name(base):
@@ -276,7 +290,7 @@ def copy_session(src):
     summary = old.get("summary") or local_summary(old.get("items", []))
     save_meta(name, items=list(old.get("items", [])),
               summary="%s（副本%d）" % (summary, n),
-              summary_at=time.strftime(FMT))
+              summary_at=clock.now_str(FMT))
     return name, n
 
 
@@ -285,7 +299,7 @@ def set_archived(name, flag=True):
 
 
 def set_summary(name, text):
-    return save_meta(name, summary=text[:120], summary_at=time.strftime(FMT))
+    return save_meta(name, summary=text[:120], summary_at=clock.now_str(FMT))
 
 
 # ── 摘要 ────────────────────────────────────────────────────
@@ -321,5 +335,5 @@ def ensure_summary(name, items, summarize=None):
         except Exception:
             text = ""
     text = text or local_summary(items)
-    save_meta(name, summary=text, summary_at=time.strftime(FMT))
+    save_meta(name, summary=text, summary_at=clock.now_str(FMT))
     return text

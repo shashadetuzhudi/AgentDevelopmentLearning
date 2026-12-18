@@ -198,7 +198,11 @@ def search_docs(args):
     if not query:
         return {"error": "query 为空"}
     k = max(1, min(int(args.get("k") or RAG["top_k"]), 5))
-    mode = RAG["mode"]
+    # mode 允许调用时覆盖（排查与评测需要强制 bm25 以保证确定性），
+    # 默认仍取配置——原来这里恒读配置，传 mode 参数完全不生效。
+    mode = str(args.get("mode") or RAG["mode"]).strip().lower()
+    if mode not in ("auto", "vector", "bm25"):
+        mode = RAG["mode"]
     chunks, vectors, meta, index_err = load_index()
 
     if mode == "bm25":

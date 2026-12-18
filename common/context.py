@@ -18,6 +18,7 @@ token 估算口径（`estimate_tokens` / `estimate_request`）：
 
 import json
 import re
+import clock
 import time
 
 CJK = re.compile(r"[\u4e00-\u9fff]")
@@ -115,6 +116,6 @@ def should_compress(meta, limit_tokens, ratio):
     if count < limit_tokens * ratio:
         return False, count, "未达 %.0f%%（%d/%d）" % (ratio * 100, count, limit_tokens)
     updated = str(meta.get("updated") or "")
-    if updated[:10] == time.strftime("%Y-%m-%d"):
+    if updated[:10] == clock.today():
         return False, count, "今天仍在会话中，留到下次"
     return True, count, "达阈值且已跨天"

@@ -11,6 +11,7 @@
 import json
 import os
 import smtplib
+import clock
 import time
 from email.header import Header
 from email.mime.text import MIMEText
@@ -51,7 +52,7 @@ def _load_sent():
 
 def _mark_sent(key):
     data = _load_sent()
-    today = time.strftime("%Y-%m-%d")
+    today = clock.today()
     data.setdefault(today, []).append(key)
     os.makedirs(STATE_DIR, exist_ok=True)
     with open(SENT_FILE, "w", encoding="utf-8") as f:
@@ -59,11 +60,11 @@ def _mark_sent(key):
 
 
 def sent_today():
-    return len(_load_sent().get(time.strftime("%Y-%m-%d"), []))
+    return len(_load_sent().get(clock.today(), []))
 
 
 def already_sent(key):
-    return key in _load_sent().get(time.strftime("%Y-%m-%d"), [])
+    return key in _load_sent().get(clock.today(), [])
 
 
 # ── 发送 ────────────────────────────────────────────────────
@@ -98,7 +99,7 @@ def send(recipient, subject, body, key=None, dry_run=None):
         return {"error": "今日发信已达上限（%d/%d），明天再发或调高 [mail] daily_quota" % (
             sent_today(), quota)}
 
-    key = key or "%s|%s|%s" % (time.strftime("%Y-%m-%d"), recipient, subject[:60])
+    key = key or "%s|%s|%s" % (clock.today(), recipient, subject[:60])
     if already_sent(key):
         return {"skipped": True, "reason": "同一幂等键今日已发送", "key": key}
 

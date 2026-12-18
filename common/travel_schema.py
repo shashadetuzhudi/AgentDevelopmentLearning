@@ -10,7 +10,7 @@
 
 import hashlib
 import re
-import time
+import clock
 
 # ── 枚举 ────────────────────────────────────────────────────
 
@@ -25,7 +25,7 @@ CURRENCY_MINOR = {"CNY": 100, "JPY": 1, "KRW": 1, "HKD": 100, "USD": 100, "EUR":
 
 
 def now():
-    return time.strftime("%Y-%m-%dT%H:%M:%S")
+    return clock.iso()
 
 
 # ── id ──────────────────────────────────────────────────────
